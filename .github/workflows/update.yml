@@ -1,0 +1,46 @@
+name: Atualiza dashboard
+
+on:
+  schedule:
+    # 20:00 UTC = 06:00 na Austrália (AEST) — foto da manhã com o dia anterior fechado
+    - cron: "0 20 * * *"
+  workflow_dispatch: {}   # permite rodar na mão pelo botão "Run workflow"
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Gerar dashboard a partir da API do Meta
+        env:
+          META_TOKEN: ${{ secrets.META_TOKEN }}
+          DASH_TEMPLATE: template.html
+          DASH_OUT: _site/index.html
+        run: |
+          mkdir -p _site
+          python dashboard_bot.py
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
