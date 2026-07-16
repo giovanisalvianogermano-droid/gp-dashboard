@@ -1,549 +1,457 @@
 <!doctype html>
-<html lang="pt-BR" data-theme="light">
+<html lang="pt-BR">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Cockpit de Criativos · Sleep Kit REFRESH</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<title>Cockpit de Criativos · Gentle Parents</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <style>
-:root{
-  --bg:#0D1017; --panel:#141922; --panel2:#1A212C; --line:#262E39; --line2:#333D4A;
-  --tx:#E7EDF4; --mut:#8A97A6; --mut2:#5F6B78; --grid:#20272F; --tooltip-bg:#11161D;
-  --good:#46E0A0; --warn:#F7B84B; --bad:#FB7185; --info:#4CC2FF; --viol:#A78BFA;
-  --mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
-  --disp:'Space Grotesk',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
-}
-:root[data-theme="light"]{
-  --bg:#F4F6F9; --panel:#FFFFFF; --panel2:#EEF1F5; --line:#E1E6EC; --line2:#CBD2DB;
-  --tx:#1A2330; --mut:#586573; --mut2:#8A95A2; --grid:#E7EBF0; --tooltip-bg:#FFFFFF;
-  --good:#0E9E63; --warn:#B9770A; --bad:#DC3B4B; --info:#1D7FD6; --viol:#6E4EF0;
-}
-*{box-sizing:border-box}
-html,body{margin:0}
-body{background:var(--bg);color:var(--tx);font-family:var(--disp);font-size:15px;line-height:1.5;
-  -webkit-font-smoothing:antialiased;
-  background-image:radial-gradient(900px 500px at 85% -10%,rgba(76,194,255,.06),transparent 60%),radial-gradient(700px 400px at 0% 0%,rgba(167,139,250,.05),transparent 55%);}
-.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
-.wrap{max-width:1200px;margin:0 auto;padding:22px 20px 60px}
-.top{display:flex;flex-wrap:wrap;gap:16px 24px;align-items:flex-end;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:18px}
-.brand .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--info);margin:0 0 6px}
-.brand h1{font-size:22px;font-weight:600;margin:0;letter-spacing:-.01em}
-.brand .sub{color:var(--mut);font-size:13px;margin-top:4px}
-.chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{font-family:var(--mono);font-size:11px;color:var(--mut);background:var(--panel);border:1px solid var(--line);padding:5px 9px;border-radius:6px}
-.chip b{color:var(--tx);font-weight:600}
-.themebtn{font-family:var(--mono);font-size:12px;color:var(--tx);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 12px;cursor:pointer;display:flex;align-items:center;gap:7px;transition:.15s;line-height:1}
-.themebtn:hover{border-color:var(--line2)}
-.rightcol{display:flex;flex-direction:column;gap:10px;align-items:flex-end}
-nav.tabs{display:flex;flex-wrap:wrap;gap:4px;margin:20px 0 22px;border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:5px}
-nav.tabs button{flex:1;min-width:120px;font-family:var(--disp);font-size:13.5px;font-weight:500;color:var(--mut);background:transparent;border:0;border-radius:8px;padding:10px 12px;cursor:pointer;transition:.18s;white-space:nowrap}
-nav.tabs button .n{font-family:var(--mono);font-size:10px;color:var(--mut2);margin-right:7px}
-nav.tabs button:hover{color:var(--tx)}
-nav.tabs button.on{background:var(--panel2);color:var(--tx);box-shadow:inset 0 0 0 1px var(--line2)}
-nav.tabs button.on .n{color:var(--info)}
-.tab{display:none;animation:fade .3s ease}
-.tab.on{display:block}
-@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-.sh{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:baseline;justify-content:space-between;margin:2px 0 16px}
-.sh h2{font-size:18px;font-weight:600;margin:0;letter-spacing:-.01em}
-.sh p{margin:0;color:var(--mut);font-size:13px;max-width:660px}
-.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:20px}
-.kpi{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:13px 14px}
-.kpi .k{font-size:11px;color:var(--mut)}
-.kpi .v{font-family:var(--mono);font-size:23px;font-weight:600;margin-top:5px;letter-spacing:-.02em}
-.kpi .d{font-size:11px;color:var(--mut2);margin-top:3px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 18px 16px;margin-bottom:16px}
-.card .ch{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;justify-content:space-between;margin-bottom:4px}
-.cname{display:flex;align-items:center;gap:10px}
-.dot{width:9px;height:9px;border-radius:50%;flex:none}
-.cname h3{font-size:16px;font-weight:600;margin:0}
-.tags{display:flex;flex-wrap:wrap;gap:6px}
-.tag{font-family:var(--mono);font-size:10.5px;padding:3px 8px;border-radius:5px;border:1px solid var(--line);color:var(--mut);background:var(--panel2)}
-.verdict{font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.04em;padding:5px 10px;border-radius:6px}
-.v-good{background:rgba(70,224,160,.14);border:1px solid rgba(70,224,160,.4);color:var(--good)}
-.v-warn{background:rgba(247,184,75,.13);border:1px solid rgba(247,184,75,.38);color:var(--warn)}
-.v-info{background:rgba(76,194,255,.13);border:1px solid rgba(76,194,255,.38);color:var(--info)}
-.v-bad{background:rgba(251,113,133,.13);border:1px solid rgba(251,113,133,.38);color:var(--bad)}
-.reason{color:var(--mut);font-size:13px;margin:2px 0 15px;padding-left:19px;border-left:2px solid var(--line2)}
-.flabel{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--mut2);margin:14px 0 8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.pill{padding:2px 7px;border-radius:4px;font-size:9.5px;letter-spacing:.06em}
-.pill-ad{background:rgba(76,194,255,.12);color:var(--info)}
-.pill-pg{background:rgba(70,224,160,.12);color:var(--good)}
-.funnel{display:flex;align-items:stretch;overflow-x:auto;padding-bottom:4px}
-.stage{flex:1;min-width:94px;background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:10px 11px}
-.stage .sl{font-size:11px;color:var(--mut)}
-.stage .sv{font-family:var(--mono);font-size:19px;font-weight:600;margin-top:3px}
-.stage .ss{font-family:var(--mono);font-size:10.5px;color:var(--mut2);margin-top:2px}
-.conv{flex:none;width:50px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--mut)}
-.conv .cv{font-family:var(--mono);font-size:12px;font-weight:600}
-.conv .ar{color:var(--line2);font-size:15px;line-height:1}
-.conv.hi .cv{color:var(--good)} .conv.lo .cv{color:var(--bad)} .conv.md .cv{color:var(--warn)}
-.mgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(94px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:9px;overflow:hidden;margin-top:15px}
-.mcell{background:var(--panel);padding:9px 11px}
-.mcell .ml{font-size:10.5px;color:var(--mut)}
-.mcell .mv{font-family:var(--mono);font-size:15px;font-weight:600;margin-top:2px}
-.mv.g{color:var(--good)} .mv.w{color:var(--warn)} .mv.b{color:var(--bad)}
-.legend{background:var(--panel2);border:1px dashed var(--line2);border-radius:12px;padding:15px 16px;margin-bottom:18px}
-.legend h4{margin:0 0 10px;font-size:12.5px;font-family:var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
-.legrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:10px 18px}
-.leg{font-size:12.5px;color:var(--mut)}
-.leg b{color:var(--tx);font-weight:600;font-family:var(--mono);font-size:12px}
-.sc{display:inline-block;margin-top:3px}
-.sc i{font-style:normal;font-family:var(--mono);font-size:10.5px;padding:1px 6px;border-radius:4px;margin-right:4px}
-.sc .g{background:rgba(70,224,160,.14);color:var(--good)} .sc .w{background:rgba(247,184,75,.14);color:var(--warn)} .sc .b{background:rgba(251,113,133,.14);color:var(--bad)}
-.chartbox{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 16px 12px;margin-bottom:16px}
-.chartbox h3{margin:0 0 3px;font-size:14.5px;font-weight:600}
-.chartbox .cx{color:var(--mut);font-size:12.5px;margin:0 0 12px}
-.cc{position:relative;height:300px}
-.cc.sm{height:250px}
-.toggles{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:14px}
-.toggles button{font-family:var(--mono);font-size:11.5px;color:var(--mut);background:var(--panel);border:1px solid var(--line);padding:6px 11px;border-radius:20px;cursor:pointer;display:flex;align-items:center;gap:7px;transition:.15s}
-.toggles button .sw{width:9px;height:9px;border-radius:50%}
-.toggles button.off{opacity:.38}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-.heatwrap{overflow-x:auto;padding-bottom:4px}
-.heat{display:grid;grid-template-columns:120px repeat(24,minmax(23px,1fr));gap:2px;min-width:760px}
-.heat .hh{font-family:var(--mono);font-size:9px;color:var(--mut);text-align:center;padding:3px 0}
-.heat .hl{font-family:var(--mono);font-size:11px;color:var(--tx);display:flex;align-items:center;gap:6px;padding-right:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.heat .hl .sw{width:9px;height:9px;border-radius:50%;flex:0 0 auto}
-.heat .hc{min-height:26px;border-radius:3px;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:9px;color:#fff;font-weight:600}
-.heat .hc.empty{background:var(--line);color:var(--mut);font-weight:400}
-.heatleg{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;font-family:var(--mono);font-size:11px;color:var(--mut)}
-.heatleg span{display:flex;align-items:center;gap:5px}
-.heatleg i{width:12px;height:12px;border-radius:3px;display:inline-block}
-table{width:100%;border-collapse:collapse;font-size:13.5px}
-th,td{text-align:right;padding:11px 12px;border-bottom:1px solid var(--line)}
-th:first-child,td:first-child{text-align:left}
-th{font-size:11px;font-weight:600;color:var(--mut);letter-spacing:.03em;text-transform:uppercase}
-tbody td{font-family:var(--mono);font-variant-numeric:tabular-nums}
-tbody tr:hover{background:var(--panel2)}
-.cell-name{font-family:var(--disp);font-weight:600;display:flex;align-items:center;gap:9px}
-.flag{font-family:var(--mono);font-size:10px;font-weight:600;background:var(--panel2);border:1px solid var(--line);padding:2px 6px;border-radius:4px;color:var(--mut)}
-.note{background:rgba(76,194,255,.06);border:1px solid rgba(76,194,255,.22);border-radius:10px;padding:12px 14px;font-size:13px;color:var(--tx);margin:14px 0}
-.rangebar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:14px}
-.rangebar .rgl{font-family:var(--mono);font-size:12px;color:var(--tx);font-weight:600}
-.rgsel{font-family:var(--mono);font-size:13px;color:var(--tx);background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:7px 10px;cursor:pointer}
-.rangebar .rgar{color:var(--mut)}
-.rangebar .rgpreset{font-family:var(--mono);font-size:11px;color:var(--mut);background:var(--panel2);border:1px solid var(--line);border-radius:20px;padding:5px 11px;cursor:pointer}
-.rangebar .rgpreset:hover{color:var(--tx);border-color:var(--line2)}
-.rangebar .rghint{font-family:var(--mono);font-size:11px;color:var(--mut);margin-left:auto}
-.v-mut{background:rgba(138,151,166,.13);border:1px solid rgba(138,151,166,.34);color:var(--mut)}
-.fgrid{display:grid;grid-template-columns:1.1fr 1fr;gap:14px;margin-bottom:14px}
-.fcard{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
-.fcard h3{margin:0 0 8px;font-size:14px}
-.fchain{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-family:var(--mono);font-size:12px}
-.fchain .stp{background:var(--panel2);border:1px solid var(--line);border-radius:7px;padding:6px 9px;white-space:nowrap;text-align:center}
-.fchain .stp b{color:var(--tx);font-size:13px}
-.fchain .stp small{color:var(--mut);display:block;font-size:10px}
-.fchain .ar{color:var(--mut);font-size:12px;display:flex;flex-direction:column;align-items:center;line-height:1.1}
-.fchain .ar .rt{color:var(--info);font-size:11px}
-.fkpi{display:flex;gap:18px;flex-wrap:wrap;font-family:var(--mono);font-size:12px;color:var(--mut);margin-top:10px}
-.fkpi b{color:var(--tx);font-size:14px;font-weight:600}
-.diagcell{display:flex;justify-content:flex-end}
-@media(max-width:820px){.fgrid{grid-template-columns:1fr}}
-.note b{color:var(--info)}
-.warnbox{background:rgba(247,184,75,.06);border:1px solid rgba(247,184,75,.22)}
-.warnbox b{color:var(--warn)}
-.deck{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.act{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;border-top:3px solid var(--line2)}
-.act.esc{border-top-color:var(--good)} .act.adj{border-top-color:var(--warn)} .act.pais{border-top-color:var(--info)} .act.nova{border-top-color:var(--viol)}
-.act .ak{display:flex;align-items:center;gap:9px;margin-bottom:9px}
-.act .ak .badge{font-family:var(--mono);font-size:10px;font-weight:600;letter-spacing:.05em;padding:3px 8px;border-radius:5px;text-transform:uppercase}
-.b-esc{background:rgba(70,224,160,.14);color:var(--good)} .b-adj{background:rgba(247,184,75,.14);color:var(--warn)}
-.b-pais{background:rgba(76,194,255,.14);color:var(--info)} .b-nova{background:rgba(167,139,250,.14);color:var(--viol)}
-.act h3{font-size:15px;margin:0;font-weight:600}
-.act ul{margin:10px 0 0;padding:0;list-style:none}
-.act li{position:relative;padding:7px 0 7px 20px;font-size:13px;color:var(--tx);border-top:1px solid var(--line)}
-.act li:first-child{border-top:0}
-.act li::before{content:"→";position:absolute;left:0;color:var(--mut2);font-family:var(--mono)}
-.act li .m{font-family:var(--mono);color:var(--mut)}
-.act li b{color:var(--tx)}
-.foot{margin-top:26px;padding-top:16px;border-top:1px solid var(--line);color:var(--mut2);font-size:11.5px;font-family:var(--mono);line-height:1.85}
-.foot b{color:var(--mut)}
-@media(max-width:820px){.kpis{grid-template-columns:repeat(2,1fr)}.grid2,.deck{grid-template-columns:1fr}#countryCards{grid-template-columns:repeat(2,1fr)!important}}
+  :root{
+    --bg:#0d0d0d; --panel:#161615; --panel2:#1e1e1c; --line:#2c2c2a; --line2:#3a3a37;
+    --tx:#f4f3ef; --tx2:#c3c2b7; --mut:#8f8d86; --mut2:#5a5955;
+    --mono:'SFMono-Regular',ui-monospace,Menlo,Consolas,monospace;
+    --good:#2fb37a; --goodbg:rgba(47,179,122,.12);
+    --warn:#e0a52e; --warnbg:rgba(224,165,46,.12);
+    --bad:#e0603a; --badbg:rgba(224,96,58,.12);
+    --info:#3987e5; --infobg:rgba(57,135,229,.12);
+    --violet:#9085e9;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--tx);
+    font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+    font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1180px;margin:0 auto;padding:26px 20px 80px}
+  h1{font-size:21px;margin:0 0 3px;letter-spacing:-.2px}
+  .sub{color:var(--mut);font-size:13px;margin:0}
+  .sub b{color:var(--tx2)}
+  a{color:var(--info)}
 
-.rangebar.t1{margin-top:2px}
-.tst td .stag{font-family:var(--mono);font-size:9.5px;padding:2px 7px;border-radius:5px;background:rgba(138,151,166,.13);border:1px solid rgba(138,151,166,.34);color:var(--mut)}
-.tstsum{font-family:var(--mono);font-size:12px;color:var(--mut);margin-top:10px}
-.tstsum b{color:var(--tx)}
-.rgnote{font-family:var(--mono);font-size:11px;color:var(--warn);margin-left:auto}
-.matbadge{font-family:var(--mono);font-size:10px;font-weight:600;padding:3px 8px;border-radius:5px;background:rgba(247,184,75,.14);color:var(--warn);border:1px solid rgba(247,184,75,.3)}
+  /* switcher de campanha */
+  .campbar{display:flex;flex-wrap:wrap;gap:7px;margin:20px 0 0}
+  .campbar button{font-family:var(--mono);font-size:12.5px;color:var(--mut);background:var(--panel);
+    border:1px solid var(--line);border-radius:9px;padding:9px 15px;cursor:pointer;transition:.15s;
+    display:flex;align-items:center;gap:9px}
+  .campbar button:hover{color:var(--tx);border-color:var(--line2)}
+  .campbar button.on{background:var(--panel2);color:var(--tx);box-shadow:inset 0 0 0 1px var(--info);border-color:transparent}
+  .campbar button::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--mut2);flex:none}
+  .campbar button.on::before{background:var(--info)}
+  .campbar button.paused::before{background:var(--warn)}
+
+  /* barra de filtros */
+  .filters{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;margin:18px 0 6px;
+    background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+  .fg{display:flex;flex-direction:column;gap:5px}
+  .fg label{font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--mut);font-weight:600}
+  .fg .row{display:flex;gap:7px;align-items:center}
+  select{font-family:var(--mono);font-size:13px;background:var(--panel2);color:var(--tx);
+    border:1px solid var(--line2);border-radius:8px;padding:8px 10px;cursor:pointer;min-width:96px}
+  .presets{display:flex;gap:6px;flex-wrap:wrap}
+  .presets button{font-size:12px;color:var(--tx2);background:var(--panel2);border:1px solid var(--line2);
+    border-radius:7px;padding:7px 11px;cursor:pointer;transition:.12s}
+  .presets button:hover{border-color:var(--info);color:var(--tx)}
+  .presets button.on{background:var(--infobg);border-color:var(--info);color:var(--tx)}
+  .winlabel{font-family:var(--mono);font-size:12px;color:var(--mut);margin:2px 0 0}
+  .winlabel b{color:var(--good)}
+
+  /* abas */
+  nav.tabs{display:flex;gap:4px;margin:20px 0 0;border-bottom:1px solid var(--line)}
+  nav.tabs button{font-size:14px;font-weight:600;color:var(--mut);background:none;border:none;
+    border-bottom:2px solid transparent;padding:11px 16px;cursor:pointer;transition:.12s;margin-bottom:-1px}
+  nav.tabs button:hover{color:var(--tx2)}
+  nav.tabs button.on{color:var(--tx);border-bottom-color:var(--info)}
+  .tab{display:none;padding-top:20px}
+  .tab.on{display:block}
+  .tabhead{color:var(--mut);font-size:13px;margin:0 0 14px;max-width:760px}
+  .tabhead b{color:var(--tx2)}
+
+  /* KPIs */
+  .kpis{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 18px}
+  .kpi{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:11px 15px;min-width:120px}
+  .kpi .k{font-size:11px;text-transform:uppercase;letter-spacing:.4px;color:var(--mut);font-weight:600}
+  .kpi .v{font-family:var(--mono);font-size:19px;margin-top:3px}
+  .kpi .v.pos{color:var(--good)} .kpi .v.neg{color:var(--bad)}
+
+  /* tabelas */
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+  table{border-collapse:collapse;width:100%;min-width:820px;font-size:13px}
+  thead th{font-size:10.5px;text-transform:uppercase;letter-spacing:.4px;color:var(--mut);font-weight:600;
+    text-align:right;padding:11px 11px;border-bottom:1px solid var(--line);white-space:nowrap;
+    position:sticky;top:0;background:var(--panel);cursor:pointer;user-select:none}
+  thead th:first-child{text-align:left}
+  thead th.sorted{color:var(--tx)}
+  tbody td{padding:10px 11px;text-align:right;border-bottom:1px solid var(--line);font-family:var(--mono);white-space:nowrap}
+  tbody td:first-child{text-align:left;font-family:inherit}
+  tbody tr.grp{cursor:pointer}
+  tbody tr.grp:hover{background:var(--panel2)}
+  tbody tr.sub td{background:#111;color:var(--tx2);font-size:12px;border-bottom:1px solid #202020}
+  tbody tr.sub td:first-child{padding-left:26px;color:var(--mut)}
+  .name{display:flex;align-items:center;gap:8px}
+  .caret{color:var(--mut);font-size:11px;transition:.15s;display:inline-block;width:10px}
+  .caret.open{transform:rotate(90deg)}
+  .st{font-size:10px;color:var(--mut);border:1px solid var(--line2);border-radius:5px;padding:1px 5px;margin-left:4px}
+  .st.on{color:var(--good);border-color:var(--good)}
+  .badge{font-family:var(--mono);font-size:10.5px;font-weight:700;letter-spacing:.3px;padding:3px 8px;border-radius:6px;white-space:nowrap}
+  .b-good{background:var(--goodbg);color:var(--good)}
+  .b-warn{background:var(--warnbg);color:var(--warn)}
+  .b-bad{background:var(--badbg);color:var(--bad)}
+  .b-mut{background:var(--panel2);color:var(--mut)}
+  td.pos{color:var(--good)} td.neg{color:var(--bad)} td.dim{color:var(--mut)}
+  .flag{font-family:var(--mono);font-size:12px;color:var(--tx2)}
+
+  .chartbox{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:0 0 18px}
+  .chartbox h3{margin:0 0 12px;font-size:13px;color:var(--tx2);font-weight:600}
+  .cwrap{position:relative;height:260px}
+  .note{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--info);
+    border-radius:8px;padding:12px 15px;color:var(--tx2);font-size:13px;margin:16px 0 0}
+  .note b{color:var(--tx)}
+  .foot{color:var(--mut);font-size:12px;margin-top:34px;border-top:1px solid var(--line);padding-top:16px;line-height:1.7}
+  @media(max-width:640px){.filters{gap:12px}.kpi{min-width:calc(50% - 5px)}}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <header class="top">
-    <div class="brand">
-      <p class="eyebrow">Cockpit de decisão · criativos que venderam</p>
-      <h1 id="hCampaign">—</h1>
-      <div class="sub" id="hSub">—</div>
-    </div>
-    <div class="rightcol">
-      <button class="themebtn" id="themeBtn">🌙 <span id="themeLbl">Escuro</span></button>
-      <div class="chips" id="hChips"></div>
-    </div>
+  <header>
+    <h1>Cockpit de Criativos · Gentle Parents</h1>
+    <p class="sub" id="subline"></p>
   </header>
 
+  <div class="campbar" id="campSel"></div>
+
+  <div class="filters">
+    <div class="fg">
+      <label>Período</label>
+      <div class="row">
+        <select id="dStart"></select>
+        <span style="color:var(--mut)">→</span>
+        <select id="dEnd"></select>
+      </div>
+    </div>
+    <div class="fg">
+      <label>Atalhos</label>
+      <div class="presets" id="presets">
+        <button data-p="all">Tudo</button>
+        <button data-p="7">Últimos 7d</button>
+        <button data-p="3">Últimos 3d</button>
+        <button data-p="1">Último dia</button>
+      </div>
+    </div>
+    <div class="fg">
+      <label>País</label>
+      <div class="row"><select id="ctyFilter"></select></div>
+    </div>
+  </div>
+  <p class="winlabel" id="winlabel"></p>
+
   <nav class="tabs" id="tabs">
-    <button data-t="funil" class="on"><span class="n">01</span>Funil por criativo</button>
-    <button data-t="dia"><span class="n">02</span>Evolução diária</button>
-    <button data-t="hora"><span class="n">03</span>CPM por hora</button>
-    <button data-t="pais"><span class="n">04</span>Países</button>
-    <button data-t="dec"><span class="n">05</span>Decisões</button>
+    <button data-tab="ads" class="on">Ad sets</button>
+    <button data-tab="cty">Países</button>
   </nav>
 
-  <section class="tab on" id="tab-funil">
-    <div class="sh"><h2>Funil por criativo</h2>
-      <p>Cada criativo tem dois funis: <b style="color:var(--info)">o anúncio</b> (gerar clique e carrinho) e <b style="color:var(--good)">a página</b> (checkout → venda). Use o seletor pra ver o funil de <b>um dia</b> ou de um <b>intervalo</b>.</p></div>
-    <div class="rangebar t1">
-      <span class="rgl">Funil na janela</span>
-      <select id="t1Start" class="rgsel"></select>
-      <span class="rgar">→</span>
-      <select id="t1End" class="rgsel"></select>
-      <button class="rgpreset" data-p="all">Tudo</button>
-      <button class="rgpreset" data-p="last">Último dia</button>
-      <span id="t1Note" class="rghint">1 dia = micro · vários dias = macro</span>
-    </div>
-    <div class="kpis" id="kpis"></div>
-    <div class="legend"><h4>Como ler · faixas de decisão</h4>
-      <div class="legrid">
-        <div class="leg"><b>Hook (3s / impressões)</b><br>parou o scroll<br><span class="sc"><i class="g">forte ≥35%</i><i class="w">ok 25–35%</i><i class="b">fraco &lt;25%</i></span></div>
-        <div class="leg"><b>Ret. corpo (75% / 3s)</b><br>segurou até o meio/fim<br><span class="sc"><i class="g">forte ≥10%</i><i class="w">ok 5–10%</i><i class="b">fraco &lt;5%</i></span></div>
-        <div class="leg"><b>Clique → checkout</b><br>força do clique + landing<br><span class="sc"><i class="g">forte ≥10%</i><i class="w">ok 5–10%</i><i class="b">fraco &lt;5%</i></span></div>
-        <div class="leg"><b>Checkout → venda</b><br>eficiência da página<br><span class="sc"><i class="g">forte ≥30%</i><i class="w">ok 15–30%</i><i class="b">fraco &lt;15%</i></span></div>
-      </div></div>
-    <div id="creatives"></div>
-    <div class="note warnbox"><b>Nota de ROAS.</b> Todos com <b>ROAS de front-end &lt; 1</b> nesta janela — a rentabilidade real depende do LTV/backend. Os vereditos pesam <b>funil + retenção + eficiência relativa</b>, não o ROAS bruto. Vereditos consideram os <b>11 dias</b>; ao estreitar a janela, as métricas mudam mas o veredito segue a leitura completa.</div>
+  <!-- ABA 1: AD SETS -->
+  <section class="tab on" id="tab-ads">
+    <p class="tabhead">Cada criativo (ad set) no período e país filtrados. Clique numa linha para abrir a <b>quebra por país</b> daquele criativo — é onde um criativo mediano no geral pode ser <b>campeão num país específico</b>.</p>
+    <div class="kpis" id="adsKpis"></div>
+    <div class="tablewrap"><table id="adsTable"></table></div>
+    <div class="note" id="adsNote"></div>
   </section>
 
-  <section class="tab" id="tab-dia">
-    <div class="sh"><h2>Evolução diária</h2>
-      <p>Como cada criativo se desenvolveu (27/jun–07/jul). Procure <b>desgaste</b>: CPM subindo + CTR/hook/retenção caindo no mesmo criativo. <span class="matbadge">06–07/jul podem maturar</span></p></div>
-
-    <div class="rangebar">
-      <span class="rgl">Funil na janela</span>
-      <select id="rgStart" class="rgsel"></select>
-      <span class="rgar">→</span>
-      <select id="rgEnd" class="rgsel"></select>
-      <button class="rgpreset" data-p="all">Tudo</button>
-      <button class="rgpreset" data-p="last">Último dia</button>
-      <span class="rghint">1 dia = micro · vários dias = macro</span>
-    </div>
-    <div id="rangeOut"></div>
-
-    <div class="toggles" id="dayToggles"></div>
-    <div class="grid2">
-      <div class="chartbox"><h3>CPM por dia</h3><p class="cx">Custo por mil — subindo = mais disputa/fadiga</p><div class="cc sm"><canvas id="cCpm"></canvas></div></div>
-      <div class="chartbox"><h3>CTR de link por dia</h3><p class="cx">% de impressões que viram clique no link</p><div class="cc sm"><canvas id="cCtr"></canvas></div></div>
-      <div class="chartbox"><h3>Hook 3s por dia</h3><p class="cx">Reproduções de 3s ÷ impressões</p><div class="cc sm"><canvas id="cHook"></canvas></div></div>
-      <div class="chartbox"><h3>Retenção de corpo (75%/3s) por dia</h3><p class="cx">Quem segurou até 75% do vídeo</p><div class="cc sm"><canvas id="cRet"></canvas></div></div>
-    </div>
-    <div class="chartbox"><h3>Compras por dia</h3><p class="cx">Vendas atribuídas por criativo</p><div class="cc sm"><canvas id="cPur"></canvas></div></div>
-    <div class="note" id="dayNote"></div>
-
-    <div class="sh" style="margin-top:26px"><h2>Novos criativos em teste</h2>
-      <p>Criativos adicionados ao REFRESH nesta janela, fora dos 4 vencedores. Vigie <b>gasto sem venda</b>.</p></div>
-    <div class="chartbox" style="padding-bottom:4px;overflow-x:auto"><table id="tstTable" class="tst"></table>
-      <div class="tstsum" id="tstSum"></div></div>
-  </section>
-
-  <section class="tab" id="tab-hora">
-    <div class="sh"><h2>CPM por hora · dayparting</h2>
-      <p>Custo de mídia por hora do dia (27/jun–07/jul, fuso do anunciante AEST). Onde o CPM sobe sem o CTR acompanhar, o dinheiro rende menos.</p></div>
-    <div class="note"><b>ROAS real por hora:</b> em breve — depende dos pedidos do Shopify (conector aguardando liberação). Por ora, esta aba mostra <b>custo/CPM por hora</b>; o cruzamento com a receita real por hora entra na próxima atualização.</div>
-    <div class="chartbox"><h3>Campanha · gasto (barras) × CPM (linha) por hora</h3><p class="cx">Visão agregada — base mais estável (11 dias)</p><div class="cc"><canvas id="cHour"></canvas></div></div>
-
-    <div class="chartbox"><h3>CPM por criativo × hora</h3><p class="cx">Uma linha por criativo · clique nos botões para ligar/desligar</p>
-      <div class="toggles" id="hourToggles"></div>
-      <div class="cc"><canvas id="cHourCre"></canvas></div></div>
-
-    <div class="chartbox"><h3>Mapa de calor · CPM por criativo × hora</h3><p class="cx">Verde = barato · vermelho = caro · número = CPM (A$) · célula cinza = sem entrega naquela hora</p>
-      <div class="heatwrap"><div id="hourHeat"></div></div>
-      <div class="heatleg"><span><i style="background:#1f8a5b"></i>&lt;38</span><span><i style="background:#5aa457"></i>38–46</span><span><i style="background:#caa42a"></i>46–54</span><span><i style="background:#d9782c"></i>54–62</span><span><i style="background:#cc3d33"></i>≥62</span></div></div>
-
-    <div class="grid2">
-      <div class="chartbox"><h3>Campanha · CTR por hora</h3><p class="cx">O clique acompanha o custo?</p><div class="cc sm"><canvas id="cHourCtr"></canvas></div></div>
-      <div id="hourStats"></div>
-    </div>
-    <div class="note" id="hourNote"></div>
-  </section>
-
-  <section class="tab" id="tab-pais">
-    <div class="sh"><h2>Países</h2>
-      <p>Onde o dinheiro é mais eficiente. Base para <b>excluir país</b> ou <b>isolar</b> um vencedor. (Checkout não quebra por país nesta fonte — funil aqui é clique → venda.)</p></div>
-    <div id="countryCards" class="kpis" style="grid-template-columns:repeat(4,1fr)"></div>
-    <div class="grid2">
-      <div class="chartbox"><h3>CPM e CPC por país</h3><p class="cx">Custo de mídia e do clique</p><div class="cc sm"><canvas id="cCty"></canvas></div></div>
-      <div class="chartbox"><h3>ROAS por país</h3><p class="cx">Retorno relativo (front-end)</p><div class="cc sm"><canvas id="cCtyRoas"></canvas></div></div>
-    </div>
-    <div class="chartbox" style="padding-bottom:4px;overflow-x:auto"><table id="ctyTable"></table></div>
+  <!-- ABA 2: PAÍSES -->
+  <section class="tab" id="tab-cty">
+    <p class="tabhead">O <b>amontoado geral por país</b> — todos os criativos somados, no período filtrado. Serve pra decidir onde concentrar/isolar verba e o que excluir.</p>
+    <div class="kpis" id="ctyKpis"></div>
+    <div class="chartbox"><h3>Gasto × ROAS por país</h3><div class="cwrap"><canvas id="ctyChart"></canvas></div></div>
+    <div class="tablewrap"><table id="ctyTable"></table></div>
     <div class="note" id="ctyNote"></div>
   </section>
 
-  <section class="tab" id="tab-dec">
-    <div class="sh"><h2>Decisões</h2>
-      <p>Leitura macro (11 dias) × micro (1–2 dias) traduzida em ação. Cada item traz o dado que o sustenta.</p></div>
-    <div class="deck" id="deck"></div>
-    <div class="note warnbox" id="decCaveat"></div>
-  </section>
-
-  <div class="foot" id="foot"></div>
+  <p class="foot" id="foot"></p>
 </div>
 
-<script>const DATA = {"meta": {"campaign": "GP | Sleep Kit | REFRESH | Purchase | 28Jun", "campaign_id": "120250339753890758", "account": "MyeBike (1082370898831787)", "currency": "AUD", "window_funnel": "27 jun – 07 jul 2026 (11 dias)", "window_hourly": "27 jun – 07 jul 2026 (hora do dia, AEST)", "window_country": "27 jun – 07 jul 2026", "generated": "07 jul 2026"}, "days": ["2026-06-27", "2026-06-28", "2026-06-29", "2026-06-30", "2026-07-01", "2026-07-02", "2026-07-03", "2026-07-04", "2026-07-05", "2026-07-06", "2026-07-07"], "dlabels": ["27/jun", "28/jun", "29/jun", "30/jun", "01/jul", "02/jul", "03/jul", "04/jul", "05/jul", "06/jul", "07/jul"], "creatives": [{"id": "120250340692570758", "short": "Avatar IA Morena", "full": "SV | 1h45am | Avatar IA Morena", "status": "Ativo", "attrib": "Clique de 1 dia", "daily": [{"date": "2026-06-27", "spend": 6.89, "impr": 183, "link": 4, "cart": 0, "ckt": 0, "purch": 0, "rev": 0.0, "s3": 72, "p25": 18, "p50": 14, "p75": 12, "p95": 7, "p100": 7, "thru": 22}, {"date": "2026-06-28", "spend": 16.85, "impr": 363, "link": 6, "cart": 0, "ckt": 0, "purch": 0, "rev": 0.0, "s3": 170, "p25": 36, "p50": 24, "p75": 16, "p95": 4, "p100": 4, "thru": 41}, {"date": "2026-06-29", "spend": 56.42, "impr": 1206, "link": 24, "cart": 3, "ckt": 3, "purch": 3, "rev": 89.7, "s3": 410, "p25": 106, "p50": 83, "p75": 51, "p95": 26, "p100": 21, "thru": 125}, {"date": "2026-06-30", "spend": 65.51, "impr": 1400, "link": 17, "cart": 2, "ckt": 2, "purch": 0, "rev": 0.0, "s3": 477, "p25": 136, "p50": 105, "p75": 61, "p95": 30, "p100": 25, "thru": 158}, {"date": "2026-07-01", "spend": 147.48, "impr": 3406, "link": 63, "cart": 7, "ckt": 6, "purch": 1, "rev": 29.9, "s3": 1271, "p25": 370, "p50": 277, "p75": 158, "p95": 93, "p100": 85, "thru": 429}, {"date": "2026-07-02", "spend": 134.88, "impr": 3089, "link": 56, "cart": 5, "ckt": 7, "purch": 3, "rev": 59.7, "s3": 1191, "p25": 331, "p50": 248, "p75": 151, "p95": 84, "p100": 77, "thru": 401}, {"date": "2026-07-03", "spend": 118.04, "impr": 2666, "link": 38, "cart": 2, "ckt": 3, "purch": 1, "rev": 16.38, "s3": 998, "p25": 246, "p50": 189, "p75": 119, "p95": 63, "p100": 54, "thru": 280}, {"date": "2026-07-04", "spend": 77.81, "impr": 1696, "link": 32, "cart": 5, "ckt": 6, "purch": 3, "rev": 56.18, "s3": 647, "p25": 184, "p50": 139, "p75": 82, "p95": 52, "p100": 44, "thru": 214}, {"date": "2026-07-05", "spend": 179.62, "impr": 4226, "link": 79, "cart": 6, "ckt": 6, "purch": 3, "rev": 56.18, "s3": 1592, "p25": 447, "p50": 338, "p75": 197, "p95": 114, "p100": 99, "thru": 516}, {"date": "2026-07-06", "spend": 198.03, "impr": 4989, "link": 86, "cart": 7, "ckt": 9, "purch": 1, "rev": 19.9, "s3": 1827, "p25": 571, "p50": 444, "p75": 250, "p95": 141, "p100": 125, "thru": 641}, {"date": "2026-07-07", "spend": 184.67, "impr": 5780, "link": 103, "cart": 6, "ckt": 6, "purch": 3, "rev": 59.7, "s3": 2011, "p25": 544, "p50": 408, "p75": 243, "p95": 131, "p100": 114, "thru": 649}], "macro": {"spend": 1186.1999999999998, "impr": 29004, "link": 508, "cart": 43, "ckt": 48, "purch": 18, "rev": 387.64, "s3": 10666, "p25": 2989, "p50": 2269, "p75": 1340, "p95": 745, "p100": 655, "thru": 3476, "roas": 0.33, "cpm": 40.9, "ctr_link": 1.75, "cpa": 65.9, "hook": 36.8, "ret_body": 12.6, "thru_rate": 12.0, "r_click_ckt": 9.4, "r_ckt_sale": 37.5, "r_click_cart": 8.5, "cpt": 0.34, "sale_per_p75": 1.3}}, {"id": "120250340737060758", "short": "Persona Ruiva", "full": "SR | 1h45am | Persona Ruiva", "status": "Ativo", "attrib": "Clique de 1 dia", "daily": [{"date": "2026-06-27", "spend": 4.74, "impr": 136, "link": 3, "cart": 0, "ckt": 0, "purch": 0, "rev": 0.0, "s3": 62, "p25": 21, "p50": 5, "p75": 2, "p95": 2, "p100": 2, "thru": 11}, {"date": "2026-06-28", "spend": 34.81, "impr": 547, "link": 13, "cart": 2, "ckt": 2, "purch": 2, "rev": 59.8, "s3": 238, "p25": 97, "p50": 34, "p75": 19, "p95": 12, "p100": 11, "thru": 60}, {"date": "2026-06-29", "spend": 13.43, "impr": 229, "link": 6, "cart": 1, "ckt": 1, "purch": 1, "rev": 29.9, "s3": 92, "p25": 39, "p50": 13, "p75": 7, "p95": 4, "p100": 4, "thru": 25}, {"date": "2026-06-30", "spend": 32.23, "impr": 636, "link": 18, "cart": 0, "ckt": 0, "purch": 0, "rev": 0.0, "s3": 226, "p25": 86, "p50": 26, "p75": 10, "p95": 8, "p100": 8, "thru": 54}, {"date": "2026-07-01", "spend": 32.13, "impr": 820, "link": 8, "cart": 2, "ckt": 2, "purch": 0, "rev": 0.0, "s3": 286, "p25": 105, "p50": 24, "p75": 13, "p95": 10, "p100": 9, "thru": 43}, {"date": "2026-07-02", "spend": 15.31, "impr": 350, "link": 7, "cart": 0, "ckt": 0, "purch": 0, "rev": 0.0, "s3": 124, "p25": 46, "p50": 16, "p75": 7, "p95": 4, "p100": 3, "thru": 28}, {"date": "2026-07-03", "spend": 38.86, "impr": 1006, "link": 19, "cart": 1, "ckt": 1, "purch": 0, "rev": 0.0, "s3": 340, "p25": 139, "p50": 45, "p75": 16, "p95": 8, "p100": 6, "thru": 71}, {"date": "2026-07-04", "spend": 43.09, "impr": 1094, "link": 16, "cart": 2, "ckt": 4, "purch": 1, "rev": 19.9, "s3": 394, "p25": 136, "p50": 52, "p75": 23, "p95": 10, "p100": 8, "thru": 90}, {"date": "2026-07-05", "spend": 68.65, "impr": 1786, "link": 22, "cart": 2, "ckt": 2, "purch": 2, "rev": 39.8, "s3": 605, "p25": 222, "p50": 64, "p75": 34, "p95": 25, "p100": 21, "thru": 118}, {"date": "2026-07-06", "spend": 74.87, "impr": 1951, "link": 30, "cart": 3, "ckt": 3, "purch": 1, "rev": 19.9, "s3": 632, "p25": 239, "p50": 73, "p75": 33, "p95": 16, "p100": 13, "thru": 135}, {"date": "2026-07-07", "spend": 58.6, "impr": 1650, "link": 15, "cart": 2, "ckt": 2, "purch": 0, "rev": 0.0, "s3": 550, "p25": 195, "p50": 59, "p75": 28, "p95": 17, "p100": 17, "thru": 103}], "macro": {"spend": 416.72, "impr": 10205, "link": 157, "cart": 15, "ckt": 17, "purch": 7, "rev": 169.29999999999998, "s3": 3549, "p25": 1325, "p50": 411, "p75": 192, "p95": 116, "p100": 102, "thru": 738, "roas": 0.41, "cpm": 40.83, "ctr_link": 1.54, "cpa": 59.53, "hook": 34.8, "ret_body": 5.4, "thru_rate": 7.2, "r_click_ckt": 10.8, "r_ckt_sale": 41.2, "r_click_cart": 9.6, "cpt": 0.56, "sale_per_p75": 3.6}}, {"id": "120250453914320758", "short": "Persona Ruiva · LPB", "full": "SR | 1h45am | Persona Ruiva | LPB", "status": "Pausado", "attrib": "Clique de 7 dias", "daily": [{"date": "2026-06-29", "spend": 0.75, "impr": 15, "link": 0, "cart": 0, "ckt": 0, "purch": 0, "rev": 0.0, "s3": 4, "p25": 1, "p50": 0, "p75": 0, "p95": 0, "p100": 0, "thru": 0}, {"date": "2026-06-30", "spend": 23.04, "impr": 368, "link": 5, "cart": 1, "ckt": 2, "purch": 1, "rev": 29.9, "s3": 135, "p25": 47, "p50": 10, "p75": 4, "p95": 4, "p100": 4, "thru": 24}, {"date": "2026-07-01", "spend": 37.41, "impr": 800, "link": 11, "cart": 1, "ckt": 2, "purch": 0, "rev": 0.0, "s3": 318, "p25": 132, "p50": 44, "p75": 20, "p95": 16, "p100": 14, "thru": 78}, {"date": "2026-07-02", "spend": 45.8, "impr": 1011, "link": 26, "cart": 2, "ckt": 4, "purch": 0, "rev": 0.0, "s3": 383, "p25": 166, "p50": 47, "p75": 16, "p95": 10, "p100": 10, "thru": 84}, {"date": "2026-07-03", "spend": 4.37, "impr": 117, "link": 2, "cart": 0, "ckt": 0, "purch": 0, "rev": 0.0, "s3": 53, "p25": 21, "p50": 4, "p75": 2, "p95": 2, "p100": 2, "thru": 10}], "macro": {"spend": 111.37, "impr": 2311, "link": 44, "cart": 4, "ckt": 8, "purch": 1, "rev": 29.9, "s3": 893, "p25": 367, "p50": 105, "p75": 42, "p95": 32, "p100": 30, "thru": 196, "roas": 0.27, "cpm": 48.19, "ctr_link": 1.9, "cpa": 111.37, "hook": 38.6, "ret_body": 4.7, "thru_rate": 8.5, "r_click_ckt": 18.2, "r_ckt_sale": 12.5, "r_click_cart": 9.1, "cpt": 0.57, "sale_per_p75": 2.4}}, {"id": "120250340774210758", "short": "BM Hook A UGC", "full": "BM | A5 UGC Hook A | UGC-IA", "status": "Pausado", "attrib": "Clique de 1 dia", "daily": [{"date": "2026-06-27", "spend": 6.92, "impr": 69, "link": 1, "cart": 0, "ckt": 0, "purch": 0, "rev": 0.0, "s3": 23, "p25": 2, "p50": 1, "p75": 1, "p95": 1, "p100": 1, "thru": 9}, {"date": "2026-06-28", "spend": 13.45, "impr": 206, "link": 5, "cart": 1, "ckt": 2, "purch": 1, "rev": 29.9, "s3": 64, "p25": 7, "p50": 2, "p75": 2, "p95": 2, "p100": 2, "thru": 14}, {"date": "2026-06-29", "spend": 6.91, "impr": 102, "link": 0, "cart": 0, "ckt": 0, "purch": 0, "rev": 0.0, "s3": 39, "p25": 4, "p50": 1, "p75": 0, "p95": 0, "p100": 0, "thru": 9}, {"date": "2026-06-30", "spend": 7.84, "impr": 109, "link": 2, "cart": 0, "ckt": 0, "purch": 0, "rev": 0.0, "s3": 37, "p25": 7, "p50": 1, "p75": 1, "p95": 0, "p100": 0, "thru": 12}, {"date": "2026-07-01", "spend": 1.48, "impr": 31, "link": 0, "cart": 0, "ckt": 0, "purch": 0, "rev": 0.0, "s3": 6, "p25": 0, "p50": 0, "p75": 0, "p95": 0, "p100": 0, "thru": 1}, {"date": "2026-07-02", "spend": 7.81, "impr": 124, "link": 2, "cart": 0, "ckt": 0, "purch": 0, "rev": 0.0, "s3": 44, "p25": 10, "p50": 6, "p75": 3, "p95": 2, "p100": 2, "thru": 17}, {"date": "2026-07-03", "spend": 0.37, "impr": 6, "link": 0, "cart": 0, "ckt": 0, "purch": 0, "rev": 0.0, "s3": 2, "p25": 0, "p50": 0, "p75": 0, "p95": 0, "p100": 0, "thru": 1}], "macro": {"spend": 44.779999999999994, "impr": 647, "link": 10, "cart": 1, "ckt": 2, "purch": 1, "rev": 29.9, "s3": 215, "p25": 30, "p50": 11, "p75": 7, "p95": 5, "p100": 5, "thru": 63, "roas": 0.67, "cpm": 69.21, "ctr_link": 1.55, "cpa": 44.78, "hook": 33.2, "ret_body": 3.3, "thru_rate": 9.7, "r_click_ckt": 20.0, "r_ckt_sale": 50.0, "r_click_cart": 10.0, "cpt": 0.71, "sale_per_p75": 14.3}}], "testers": [{"name": "SV | Callout All Tired | UGC-IA", "spend": 91.03, "impr": 2197, "link": 46, "cart": 1, "ckt": 2, "purch": 0, "rev": 0.0, "days": 4}, {"name": "PE | Hey Google | Broll", "spend": 71.04, "impr": 1637, "link": 34, "cart": 1, "ckt": 1, "purch": 0, "rev": 0.0, "days": 4}, {"name": "SV | Monitor + Produto | UGC-IA", "spend": 58.31, "impr": 1525, "link": 19, "cart": 1, "ckt": 1, "purch": 0, "rev": 0.0, "days": 4}, {"name": "PE | Produto + Pediatra | Broll", "spend": 38.88, "impr": 664, "link": 8, "cart": 0, "ckt": 0, "purch": 0, "rev": 0.0, "days": 3}, {"name": "SR | POV Pesadelo | UGC-Real", "spend": 31.17, "impr": 627, "link": 16, "cart": 0, "ckt": 0, "purch": 0, "rev": 0.0, "days": 3}, {"name": "PE | Monitor Vida Real | Broll", "spend": 29.19, "impr": 625, "link": 10, "cart": 0, "ckt": 0, "purch": 0, "rev": 0.0, "days": 3}, {"name": "GP_A1_HookB_Slides", "spend": 25.99, "impr": 316, "link": 12, "cart": 1, "ckt": 1, "purch": 0, "rev": 0.0, "days": 3}, {"name": "SR | Geracional 30s | Broll", "spend": 22.22, "impr": 435, "link": 5, "cart": 0, "ckt": 0, "purch": 0, "rev": 0.0, "days": 3}, {"name": "SV | 1h45am | Avatar IA Loira", "spend": 21.28, "impr": 398, "link": 3, "cart": 0, "ckt": 0, "purch": 0, "rev": 0.0, "days": 3}, {"name": "PE | Humor Sarcastico | UGC-IA", "spend": 18.26, "impr": 393, "link": 0, "cart": 0, "ckt": 0, "purch": 0, "rev": 0.0, "days": 3}, {"name": "GP_A3_HookA_UGC", "spend": 17.58, "impr": 221, "link": 3, "cart": 0, "ckt": 0, "purch": 0, "rev": 0.0, "days": 2}, {"name": "SR | Humor + Resultado | Ruiva", "spend": 15.28, "impr": 289, "link": 4, "cart": 0, "ckt": 0, "purch": 0, "rev": 0.0, "days": 3}, {"name": "BM | A5 UGC Hook A | UGC-IA | LPB", "spend": 6.39, "impr": 74, "link": 1, "cart": 0, "ckt": 0, "purch": 0, "rev": 0.0, "days": 2}], "hourly": [{"hour": 0, "impr": 3261, "spend": 118.1, "cpm": 36.22, "ctr": 3.25, "link": 46}, {"hour": 1, "impr": 1677, "spend": 75.85, "cpm": 45.23, "ctr": 3.58, "link": 20}, {"hour": 2, "impr": 1293, "spend": 57.28, "cpm": 44.3, "ctr": 5.1, "link": 26}, {"hour": 3, "impr": 1198, "spend": 61.72, "cpm": 51.52, "ctr": 4.09, "link": 25}, {"hour": 4, "impr": 1114, "spend": 64.85, "cpm": 58.21, "ctr": 4.04, "link": 20}, {"hour": 5, "impr": 1342, "spend": 71.16, "cpm": 53.03, "ctr": 3.95, "link": 32}, {"hour": 6, "impr": 1284, "spend": 72.59, "cpm": 56.53, "ctr": 3.5, "link": 22}, {"hour": 7, "impr": 1146, "spend": 67.38, "cpm": 58.8, "ctr": 3.4, "link": 15}, {"hour": 8, "impr": 1175, "spend": 66.3, "cpm": 56.43, "ctr": 2.98, "link": 16}, {"hour": 9, "impr": 1305, "spend": 67.89, "cpm": 52.02, "ctr": 3.68, "link": 22}, {"hour": 10, "impr": 1563, "spend": 76.82, "cpm": 49.15, "ctr": 4.22, "link": 25}, {"hour": 11, "impr": 1768, "spend": 85.68, "cpm": 48.46, "ctr": 4.47, "link": 30}, {"hour": 12, "impr": 1878, "spend": 84.21, "cpm": 44.84, "ctr": 3.3, "link": 26}, {"hour": 13, "impr": 1947, "spend": 84.69, "cpm": 43.5, "ctr": 4.21, "link": 36}, {"hour": 14, "impr": 2161, "spend": 92.8, "cpm": 42.94, "ctr": 4.81, "link": 42}, {"hour": 15, "impr": 3108, "spend": 117.16, "cpm": 37.7, "ctr": 4.5, "link": 57}, {"hour": 16, "impr": 4649, "spend": 166.11, "cpm": 35.73, "ctr": 4.15, "link": 73}, {"hour": 17, "impr": 5746, "spend": 219.34, "cpm": 38.17, "ctr": 4.18, "link": 95}, {"hour": 18, "impr": 4832, "spend": 186.71, "cpm": 38.64, "ctr": 4.47, "link": 82}, {"hour": 19, "impr": 3233, "spend": 124.32, "cpm": 38.45, "ctr": 4.79, "link": 70}, {"hour": 20, "impr": 2202, "spend": 97.04, "cpm": 44.07, "ctr": 3.86, "link": 42}, {"hour": 21, "impr": 2443, "spend": 97.59, "cpm": 39.95, "ctr": 3.03, "link": 36}, {"hour": 22, "impr": 665, "spend": 25.89, "cpm": 38.93, "ctr": 4.51, "link": 11}, {"hour": 23, "impr": 587, "spend": 24.51, "cpm": 41.75, "ctr": 3.75, "link": 12}], "hourlyByCreative": {"120250340692570758": [{"hour": 0, "impr": 954, "spend": 36.69, "link": 13, "cpm": 38.46}, {"hour": 1, "impr": 866, "spend": 38.55, "link": 8, "cpm": 44.52}, {"hour": 2, "impr": 787, "spend": 33.16, "link": 14, "cpm": 42.13}, {"hour": 3, "impr": 727, "spend": 32.12, "link": 18, "cpm": 44.18}, {"hour": 4, "impr": 670, "spend": 38.1, "link": 12, "cpm": 56.87}, {"hour": 5, "impr": 782, "spend": 42.32, "link": 17, "cpm": 54.12}, {"hour": 6, "impr": 734, "spend": 39.9, "link": 8, "cpm": 54.36}, {"hour": 7, "impr": 613, "spend": 37.67, "link": 7, "cpm": 61.45}, {"hour": 8, "impr": 578, "spend": 33.83, "link": 11, "cpm": 58.53}, {"hour": 9, "impr": 647, "spend": 31.09, "link": 12, "cpm": 48.05}, {"hour": 10, "impr": 876, "spend": 40.52, "link": 17, "cpm": 46.26}, {"hour": 11, "impr": 981, "spend": 49.27, "link": 17, "cpm": 50.22}, {"hour": 12, "impr": 1021, "spend": 46.9, "link": 14, "cpm": 45.94}, {"hour": 13, "impr": 1047, "spend": 44.02, "link": 13, "cpm": 42.04}, {"hour": 14, "impr": 1115, "spend": 49.47, "link": 25, "cpm": 44.37}, {"hour": 15, "impr": 1791, "spend": 64.36, "link": 32, "cpm": 35.94}, {"hour": 16, "impr": 2990, "spend": 105.27, "link": 53, "cpm": 35.21}, {"hour": 17, "impr": 3678, "spend": 130.27, "link": 59, "cpm": 35.42}, {"hour": 18, "impr": 3061, "spend": 106.25, "link": 53, "cpm": 34.71}, {"hour": 19, "impr": 2002, "spend": 70.93, "link": 46, "cpm": 35.43}, {"hour": 20, "impr": 1275, "spend": 47.13, "link": 25, "cpm": 36.96}, {"hour": 21, "impr": 899, "spend": 32.9, "link": 17, "cpm": 36.6}, {"hour": 22, "impr": 449, "spend": 16.05, "link": 6, "cpm": 35.75}, {"hour": 23, "impr": 466, "spend": 19.56, "link": 11, "cpm": 41.97}], "120250340737060758": [{"hour": 0, "impr": 239, "spend": 10.41, "link": 5, "cpm": 43.56}, {"hour": 1, "impr": 178, "spend": 8.47, "link": 3, "cpm": 47.58}, {"hour": 2, "impr": 173, "spend": 6.36, "link": 4, "cpm": 36.76}, {"hour": 3, "impr": 183, "spend": 8.64, "link": 2, "cpm": 47.21}, {"hour": 4, "impr": 199, "spend": 9.49, "link": 1, "cpm": 47.69}, {"hour": 5, "impr": 266, "spend": 11.88, "link": 4, "cpm": 44.66}, {"hour": 6, "impr": 270, "spend": 13.14, "link": 8, "cpm": 48.67}, {"hour": 7, "impr": 241, "spend": 11.15, "link": 2, "cpm": 46.27}, {"hour": 8, "impr": 291, "spend": 14.0, "link": 2, "cpm": 48.11}, {"hour": 9, "impr": 327, "spend": 14.54, "link": 7, "cpm": 44.46}, {"hour": 10, "impr": 385, "spend": 16.88, "link": 6, "cpm": 43.84}, {"hour": 11, "impr": 482, "spend": 20.91, "link": 7, "cpm": 43.38}, {"hour": 12, "impr": 485, "spend": 19.16, "link": 6, "cpm": 39.51}, {"hour": 13, "impr": 567, "spend": 24.53, "link": 12, "cpm": 43.26}, {"hour": 14, "impr": 646, "spend": 23.17, "link": 11, "cpm": 35.87}, {"hour": 15, "impr": 805, "spend": 28.54, "link": 13, "cpm": 35.45}, {"hour": 16, "impr": 1070, "spend": 33.83, "link": 12, "cpm": 31.62}, {"hour": 17, "impr": 1146, "spend": 42.24, "link": 17, "cpm": 36.86}, {"hour": 18, "impr": 886, "spend": 36.81, "link": 12, "cpm": 41.55}, {"hour": 19, "impr": 568, "spend": 24.18, "link": 10, "cpm": 42.57}, {"hour": 20, "impr": 341, "spend": 16.81, "link": 7, "cpm": 49.3}, {"hour": 21, "impr": 324, "spend": 15.54, "link": 3, "cpm": 47.96}, {"hour": 22, "impr": 76, "spend": 3.27, "link": 3, "cpm": 43.03}, {"hour": 23, "impr": 61, "spend": 2.94, "link": 1, "cpm": 48.2}], "120250453914320758": [{"hour": 0, "impr": 77, "spend": 2.75, "link": 1, "cpm": 35.71}, {"hour": 1, "impr": 78, "spend": 4.02, "link": 2, "cpm": 51.54}, {"hour": 2, "impr": 85, "spend": 4.82, "link": 1, "cpm": 56.71}, {"hour": 3, "impr": 89, "spend": 5.47, "link": 1, "cpm": 61.46}, {"hour": 4, "impr": 87, "spend": 5.73, "link": 5, "cpm": 65.86}, {"hour": 5, "impr": 91, "spend": 4.67, "link": 2, "cpm": 51.32}, {"hour": 6, "impr": 112, "spend": 6.3, "link": 1, "cpm": 56.25}, {"hour": 7, "impr": 110, "spend": 5.94, "link": 1, "cpm": 54.0}, {"hour": 8, "impr": 70, "spend": 5.53, "link": 0, "cpm": 79.0}, {"hour": 9, "impr": 65, "spend": 6.15, "link": 1, "cpm": 94.62}, {"hour": 10, "impr": 67, "spend": 3.5, "link": 1, "cpm": 52.24}, {"hour": 11, "impr": 97, "spend": 4.56, "link": 2, "cpm": 47.01}, {"hour": 12, "impr": 108, "spend": 4.41, "link": 2, "cpm": 40.83}, {"hour": 13, "impr": 85, "spend": 3.35, "link": 3, "cpm": 39.41}, {"hour": 14, "impr": 69, "spend": 4.13, "link": 1, "cpm": 59.86}, {"hour": 15, "impr": 94, "spend": 3.42, "link": 1, "cpm": 36.38}, {"hour": 16, "impr": 117, "spend": 4.94, "link": 2, "cpm": 42.22}, {"hour": 17, "impr": 228, "spend": 8.91, "link": 5, "cpm": 39.08}, {"hour": 18, "impr": 235, "spend": 9.97, "link": 6, "cpm": 42.43}, {"hour": 19, "impr": 173, "spend": 6.21, "link": 4, "cpm": 35.9}, {"hour": 20, "impr": 74, "spend": 3.13, "link": 1, "cpm": 42.3}, {"hour": 21, "impr": 53, "spend": 1.96, "link": 0, "cpm": 36.98}, {"hour": 22, "impr": 26, "spend": 0.95, "link": 1, "cpm": 36.54}, {"hour": 23, "impr": 21, "spend": 0.55, "link": 0, "cpm": 26.19}], "120250340774210758": [{"hour": 0, "impr": 32, "spend": 1.63, "link": 1, "cpm": 50.94}, {"hour": 1, "impr": 9, "spend": 0.76, "link": 0, "cpm": 84.44}, {"hour": 2, "impr": 12, "spend": 0.53, "link": 0, "cpm": 44.17}, {"hour": 3, "impr": 10, "spend": 1.08, "link": 0, "cpm": 108.0}, {"hour": 4, "impr": 21, "spend": 1.51, "link": 1, "cpm": 71.9}, {"hour": 5, "impr": 13, "spend": 0.86, "link": 0, "cpm": 66.15}, {"hour": 6, "impr": 16, "spend": 1.32, "link": 0, "cpm": 82.5}, {"hour": 7, "impr": 11, "spend": 0.4, "link": 0, "cpm": 36.36}, {"hour": 8, "impr": 24, "spend": 1.16, "link": 1, "cpm": 48.33}, {"hour": 9, "impr": 23, "spend": 1.78, "link": 1, "cpm": 77.39}, {"hour": 10, "impr": 22, "spend": 2.06, "link": 0, "cpm": 93.64}, {"hour": 11, "impr": 13, "spend": 1.18, "link": 2, "cpm": 90.77}, {"hour": 12, "impr": 20, "spend": 1.11, "link": 1, "cpm": 55.5}, {"hour": 13, "impr": 26, "spend": 0.86, "link": 0, "cpm": 33.08}, {"hour": 14, "impr": 27, "spend": 1.38, "link": 0, "cpm": 51.11}, {"hour": 15, "impr": 45, "spend": 2.78, "link": 0, "cpm": 61.78}, {"hour": 16, "impr": 44, "spend": 2.04, "link": 0, "cpm": 46.36}, {"hour": 17, "impr": 57, "spend": 4.59, "link": 0, "cpm": 80.53}, {"hour": 18, "impr": 50, "spend": 5.2, "link": 0, "cpm": 104.0}, {"hour": 19, "impr": 35, "spend": 2.2, "link": 1, "cpm": 62.86}, {"hour": 20, "impr": 39, "spend": 2.96, "link": 0, "cpm": 75.9}, {"hour": 21, "impr": 71, "spend": 5.5, "link": 2, "cpm": 77.46}, {"hour": 22, "impr": 23, "spend": 1.78, "link": 0, "cpm": 77.39}, {"hour": 23, "impr": 4, "spend": 0.11, "link": 0, "cpm": 27.5}]}, "countries": [{"code": "AU", "name": "Austrália", "impr": 40091, "reach": 18950, "clicks": 1609, "link": 707, "spend": 1867.03, "cpm": 46.57, "cpc": 1.16, "ctr": 4.01, "freq": 2.12, "purch": 22, "roas": 0.27}, {"code": "NZ", "name": "Nova Zelândia", "impr": 11286, "reach": 4281, "clicks": 477, "link": 171, "spend": 320.04, "cpm": 28.36, "cpc": 0.67, "ctr": 4.23, "freq": 2.64, "purch": 5, "roas": 0.34}, {"code": "GB", "name": "Reino Unido", "impr": 88, "reach": 73, "clicks": 3, "link": 1, "spend": 5.43, "cpm": 61.7, "cpc": 1.81, "ctr": 3.41, "freq": 1.21, "purch": 0, "roas": 0.0}, {"code": "US", "name": "Estados Unidos", "impr": 112, "reach": 95, "clicks": 5, "link": 2, "spend": 13.49, "cpm": 120.45, "cpc": 2.7, "ctr": 4.46, "freq": 1.18, "purch": 0, "roas": 0.0}]};</script>
+<script>/*__DATA__*/</script>
 <script>
-function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim();}
-const CIDS=DATA.creatives.map(c=>c.id);
-const PAL=['--info','--good','--warn','--viol'];
-function mkCOL(){const o={};DATA.creatives.forEach((c,i)=>o[c.id]=css(PAL[i%PAL.length]));return o;}
-let COL=mkCOL();
-let M=css('--mut'),GRID=css('--grid'),TX=css('--tx'),WARN=css('--warn'),GOOD=css('--good'),INFO=css('--info'),VIOL=css('--viol'),BAD=css('--bad'),TIP=css('--tooltip-bg');
-const money=n=>'A$'+Number(n).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
-const money0=n=>'A$'+Math.round(n).toLocaleString('pt-BR');
-const int=n=>Math.round(n).toLocaleString('pt-BR');
-const pct=n=>Number(n).toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1})+'%';
-const DAYS=DATA.days, DLABELS=DATA.dlabels;
+// ---------- estado ----------
+let CURCAMP = CAMP_ORDER[0];
+let D = CAMPAIGNS[CURCAMP];
+let F = {s:0, e:0, cty:"all"};
+let SORT = {ads:{k:"p",dir:-1}, cty:{k:"s",dir:-1}};
+let OPEN = {};
+let ctyChart = null;
+let CURTAB = "ads";
+const AOV = 29.90;
 
-// ---------- aggregation over a day range ----------
-function aggC(c,i0,i1){let s={spend:0,impr:0,link:0,cart:0,ckt:0,purch:0,rev:0,s3:0,p25:0,p50:0,p75:0,p95:0,p100:0,thru:0};
- (c.daily||[]).forEach(d=>{const i=DAYS.indexOf(d.date);if(i>=i0&&i<=i1){for(let k in s)s[k]+=(d[k]||0);}});return s;}
-function deriv(s){const r=Object.assign({},s);
- r.roas=s.spend?s.rev/s.spend:0; r.cpm=s.impr?s.spend/s.impr*1000:0; r.ctr_link=s.impr?s.link/s.impr*100:0;
- r.cpa=s.purch?s.spend/s.purch:0; r.hook=s.impr?s.s3/s.impr*100:0; r.ret_body=s.s3?s.p75/s.s3*100:0;
- r.thru_rate=s.impr?s.thru/s.impr*100:0; r.r_click_ckt=s.link?s.ckt/s.link*100:0; r.r_ckt_sale=s.ckt?s.purch/s.ckt*100:0;
- r.r_click_cart=s.link?s.cart/s.link*100:0; r.cpt=s.thru?s.spend/s.thru:0; r.sale_per_p75=s.p75?s.purch/s.p75*100:0;
- r.v_impr=s.impr; return r;}
-function blend(i0,i1){let t={spend:0,impr:0,link:0,cart:0,ckt:0,purch:0,rev:0};
- DATA.creatives.forEach(c=>{const s=aggC(c,i0,i1);for(let k in t)t[k]+=s[k];});return t;}
+// ---------- helpers ----------
+function money(n){ if(n===Infinity||isNaN(n)) return "—"; return "A$"+n.toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2}); }
+function money0(n){ return "A$"+Math.round(n).toLocaleString("pt-BR"); }
+function num(n){ return Math.round(n).toLocaleString("pt-BR"); }
+function pct(n){ return (isNaN(n)?0:n).toFixed(2)+"%"; }
+function dec(n){ return (isNaN(n)?0:n).toFixed(2); }
+const CNAME = c => (D.ctyNames&&D.ctyNames[c]) || c;
+const CFLAG = {AU:"🇦🇺",NZ:"🇳🇿",US:"🇺🇸",GB:"🇬🇧",SE:"🇸🇪",IE:"🇮🇪",CA:"🇨🇦",DE:"🇩🇪",FR:"🇫🇷",unknown:"🏳️"};
 
-function renderTop(){
- document.getElementById('hCampaign').textContent=DATA.meta.campaign;
- document.getElementById('hSub').textContent='Conta '+DATA.meta.account+' · '+DATA.meta.window_funnel;
- document.getElementById('hChips').innerHTML=[['Vencedores',DATA.creatives.length],['Em teste',DATA.testers.length],['Moeda',DATA.meta.currency],['Retrato',DATA.meta.generated]].map(([k,v])=>`<span class="chip">${k} <b>${v}</b></span>`).join('');
+function blank(){ return {s:0,i:0,l:0,k:0,ct:0,co:0,p:0,r:0,re:0}; }
+function acc(e,x){ e.s+=x.s;e.i+=x.i;e.l+=x.l;e.k+=x.k;e.ct+=x.ct;e.co+=x.co;e.p+=x.p;e.r+=x.r;e.re+=x.re; }
+function aggregate(gk, ignoreCty){
+  const g = {};
+  for(const x of D.cells){
+    if(x.d < F.s || x.d > F.e) continue;
+    if(!ignoreCty && F.cty!=="all" && x.c!==F.cty) continue;
+    const key = gk(x);
+    if(key===null||key===undefined) continue;
+    let e = g[key]; if(!e){ e=g[key]=blank(); e._k=key; }
+    acc(e,x);
+  }
+  return g;
 }
+function derive(e){
+  return {...e,
+    cpm: e.i? e.s/e.i*1000 : 0,
+    ctr: e.i? e.l/e.i*100 : 0,
+    cpc: e.l? e.s/e.l : 0,
+    cpatc: e.ct? e.s/e.ct : Infinity,
+    cpp: e.p? e.s/e.p : Infinity,
+    roas: e.s? e.r/e.s : 0,
+    freq: e.re? e.i/e.re : 0
+  };
+}
+function adVerdict(m){
+  if(m.p>=3 && m.cpp<=2*AOV) return ["ESCALAR C/ TETO","b-good"];
+  if(m.p>=1 && m.cpp<=2*AOV) return ["MANTER / ESCALAR LEVE","b-good"];
+  if(m.p>=1 && m.cpp<=3*AOV) return ["OBSERVAR","b-warn"];
+  if(m.p>=1) return ["CPA ALTO","b-warn"];
+  if(m.s>=10) return ["SEM VENDA","b-bad"];
+  return ["POUCA ENTREGA","b-mut"];
+}
+function ctyVerdict(m){
+  if(m.p>0 && m.roas>=0.8) return ["ESCALAR / ISOLAR","b-good"];
+  if(m.p>0) return ["OTIMIZAR","b-warn"];
+  if(m.s>=10) return ["EXCLUIR","b-bad"];
+  return ["POUCA ENTREGA","b-mut"];
+}
+function roasCls(v){ return v>=1? "pos" : (v>0? "" : "dim"); }
 
-// ---------- TAB 1 ----------
-let T1S=0,T1E=DAYS.length-1;
-function sClass(metric,v){const t={hook:[25,35],ret:[5,10],cc:[5,10],cs:[15,30]}[metric];if(!t)return '';return v>=t[1]?'g':(v>=t[0]?'w':'b');}
-const VERD={
- '120250340692570758':{cls:'v-good',txt:'ESCALAR C/ TETO',reason:'Motor de volume (<b>18 vendas, 29k impressões, A$1.186</b>) e a <b>melhor retenção de corpo (12,6%)</b>. Mas o <b>CPA subiu pra A$65,90</b> ao escalar — em 06–07/jul gastou A$383 pra 4 vendas (CPA ~A$96). Escalar com <b>teto de CPA</b> e de olho na margem, não abrir a torneira.'},
- '120250340737060758':{cls:'v-good',txt:'MANTER / ESCALAR LEVE',reason:'Melhor <b>checkout→venda entre os de volume (41,2%)</b> e menor CPA (A$59,53). Hook forte (34,8%) mas o corpo retém pouco (5,4%). Segurar e escalar devagar; o ganho real vem de <b>consertar o meio do vídeo</b>.'},
- '120250453914320758':{cls:'v-mut',txt:'PAUSADO',reason:'<b>Pausado desde 03/jul.</b> 1 venda em 2.311 impressões, checkout→venda 12,5%, atribuição de 7 dias. Histórico congelado — não recebeu verba nos últimos dias.'},
- '120250340774210758':{cls:'v-mut',txt:'PAUSADO',reason:'<b>Pausado desde 03/jul.</b> Volume mínimo (647 impr, 1 venda). Congelado — reativar só com teste controlado se quiser reconfirmar o sinal.'},
-};
-function funnelHTML(stages){let h='<div class="funnel">';
- stages.forEach((s,i)=>{h+=`<div class="stage"><div class="sl">${s.l}</div><div class="sv">${s.v}</div><div class="ss">${s.s||''}</div></div>`;
-  if(i<stages.length-1){const nx=stages[i+1];const r=s.raw>0?nx.raw/s.raw*100:0;const cls=r>=40?'hi':(r>=15?'md':'lo');
-   h+=`<div class="conv ${cls}"><div class="ar">▸</div><div class="cv">${pct(r)}</div></div>`;}});
- return h+'</div>';}
-function renderKpis(i0,i1){const s=blend(i0,i1);
- const rows=[['Gasto (vencedores)',money0(s.spend),(i0===i1?DLABELS[i0]:DLABELS[i0]+'→'+DLABELS[i1])],
-  ['Compras',int(s.purch),s.purch>0?'CPA médio '+money(s.spend/s.purch):'—'],
-  ['ROAS blended',s.spend?(s.rev/s.spend).toFixed(2):'—','front-end · receita '+money0(s.rev)],
-  ['Checkout → venda',s.ckt?pct(s.purch/s.ckt*100):'—',s.ckt+' checkouts'],
-  ['Clique → checkout',s.link?pct(s.ckt/s.link*100):'—',s.link+' cliques']];
- document.getElementById('kpis').innerHTML=rows.map(([k,v,d])=>`<div class="kpi"><div class="k">${k}</div><div class="v">${v}</div><div class="d">${d}</div></div>`).join('');
+// ---------- filtros / UI ----------
+function fillDaySelects(){
+  const a=document.getElementById('dStart'), b=document.getElementById('dEnd');
+  a.innerHTML=b.innerHTML="";
+  D.dlabels.forEach((lb,i)=>{
+    a.insertAdjacentHTML('beforeend',`<option value="${i}">${lb}</option>`);
+    b.insertAdjacentHTML('beforeend',`<option value="${i}">${lb}</option>`);
+  });
+  a.value=F.s; b.value=F.e;
 }
-function renderCreatives(i0,i1){
- document.getElementById('creatives').innerHTML=DATA.creatives.map(c=>{
-  const raw=aggC(c,i0,i1),m=deriv(raw),v=VERD[c.id],col=COL[c.id];
-  if(raw.impr===0){return `<div class="card"><div class="ch"><div class="cname"><span class="dot" style="background:${col}"></span><h3>${c.short}</h3>
-     <div class="tags"><span class="tag">${c.status}</span><span class="tag">${c.attrib}</span></div></div>
-     <span class="verdict ${v.cls}">${v.txt}</span></div>
-     <div class="reason">Sem entrega na janela selecionada (${i0===i1?DLABELS[i0]:DLABELS[i0]+'→'+DLABELS[i1]}). Amplie o intervalo.</div></div>`;}
-  const conv=[{l:'Impressões',v:int(m.impr),raw:m.impr},{l:'Cliques link',v:int(m.link),raw:m.link,s:'CTR '+pct(m.ctr_link)},{l:'Carrinho',v:int(m.cart),raw:m.cart},{l:'Checkout',v:int(m.ckt),raw:m.ckt},{l:'Venda',v:int(m.purch),raw:m.purch,s:'ROAS '+m.roas.toFixed(2)}];
-  const vid=[{l:'Impressões',v:int(m.v_impr),raw:m.v_impr},{l:'Hook 3s',v:int(m.s3),raw:m.s3,s:pct(m.hook)},{l:'Viu 25%',v:int(m.p25),raw:m.p25},{l:'Viu 75%',v:int(m.p75),raw:m.p75},{l:'ThruPlay',v:int(m.thru),raw:m.thru}];
-  const cells=[['Gasto',money(m.spend),''],['ROAS',m.roas.toFixed(2),''],['CPA',m.purch?money(m.cpa):'—',''],['CPM',money(m.cpm),''],['CTR link',pct(m.ctr_link),''],['Hook 3s',pct(m.hook),sClass('hook',m.hook)],['Ret. 75%',pct(m.ret_body),sClass('ret',m.ret_body)],['Clq→Checkout',pct(m.r_click_ckt),sClass('cc',m.r_click_ckt)],['Checkout→Venda',pct(m.r_ckt_sale),sClass('cs',m.r_ckt_sale)],['Compras/75%',pct(m.sale_per_p75),'']];
-  return `<div class="card">
-   <div class="ch"><div class="cname"><span class="dot" style="background:${col}"></span><h3>${c.short}</h3>
-     <div class="tags"><span class="tag">${c.status}</span><span class="tag">${c.attrib}</span></div></div>
-     <span class="verdict ${v.cls}">${v.txt}</span></div>
-   <div class="reason">${v.reason}</div>
-   <div class="flabel"><span class="pill pill-ad">ANÚNCIO</span> funil de conversão — impressão → clique → carrinho → checkout → venda</div>
-   ${funnelHTML(conv)}
-   <div class="flabel"><span class="pill pill-pg">ATENÇÃO</span> funil de retenção do vídeo — impressão → hook → 25% → 75% → thruplay</div>
-   ${funnelHTML(vid)}
-   <div class="mgrid">${cells.map(([l,vv,cl])=>`<div class="mcell"><div class="ml">${l}</div><div class="mv ${cl}">${vv}</div></div>`).join('')}</div>
-  </div>`;
- }).join('');
+function fillCtyFilter(){
+  const s=document.getElementById('ctyFilter');
+  s.innerHTML=`<option value="all">Todos os países</option>`+
+    D.countries.map(c=>`<option value="${c}">${CFLAG[c]||""} ${CNAME(c)}</option>`).join('');
+  s.value=F.cty;
 }
-function t1render(){const i0=Math.min(T1S,T1E),i1=Math.max(T1S,T1E);
- renderKpis(i0,i1);renderCreatives(i0,i1);
- document.getElementById('t1Note').innerHTML=i0===i1?'<span style="color:var(--warn)">1 dia (micro)</span>':'intervalo · '+(i1-i0+1)+' dias';}
-function setupT1(){const ss=document.getElementById('t1Start'),se=document.getElementById('t1End');
- const opts=DLABELS.map((l,i)=>`<option value="${i}">${l}</option>`).join('');
- ss.innerHTML=opts;se.innerHTML=opts;ss.value=T1S;se.value=T1E;
- ss.onchange=()=>{T1S=+ss.value;t1render();};se.onchange=()=>{T1E=+se.value;t1render();};
- document.querySelectorAll('#tab-funil .rgpreset').forEach(b=>b.onclick=()=>{const n=DLABELS.length-1;if(b.dataset.p==='all'){T1S=0;T1E=n;}else{T1S=n;T1E=n;}ss.value=T1S;se.value=T1E;t1render();});
- t1render();}
-
-// ---------- TAB 2: daily charts ----------
-function ddv(d,key){if(key==='cpm')return d.impr?d.spend/d.impr*1000:null;
- if(key==='ctr_link')return d.impr?d.link/d.impr*100:null;
- if(key==='hook')return d.impr?d.s3/d.impr*100:null;
- if(key==='ret_body')return d.s3?d.p75/d.s3*100:null;
- return d[key];}
-let dayCharts=[],dayOn={};
-function baseOpts(yfmt){return{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
- plugins:{legend:{display:false},tooltip:{backgroundColor:TIP,borderColor:GRID,borderWidth:1,titleColor:TX,bodyColor:M,padding:10,callbacks:{label:c=>' '+c.dataset.label+': '+(c.parsed.y==null?'—':(yfmt?yfmt(c.parsed.y):c.parsed.y))}}},
- scales:{x:{grid:{color:GRID},ticks:{color:M,font:{family:"'IBM Plex Mono'",size:11}}},y:{grid:{color:GRID},ticks:{color:M,font:{family:"'IBM Plex Mono'",size:11},callback:v=>yfmt?yfmt(v):v},beginAtZero:true}}};}
-function dayDS(key){return DATA.creatives.map(c=>{const map={};(c.daily||[]).forEach(d=>map[d.date]=ddv(d,key));
- return{label:c.short,borderColor:COL[c.id],backgroundColor:COL[c.id],tension:.3,borderWidth:2,pointRadius:3,pointHoverRadius:5,spanGaps:true,hidden:dayOn[c.id]===false,
-  data:DAYS.map(dt=>dt in map?map[dt]:null)};});}
-function mkDay(id,key,yfmt){const ch=new Chart(document.getElementById(id),{type:'line',data:{labels:DLABELS,datasets:dayDS(key)},options:baseOpts(yfmt)});ch._key=key;dayCharts.push(ch);}
-function renderDaily(){
- const t=document.getElementById('dayToggles');
- t.innerHTML=DATA.creatives.map(c=>`<button data-id="${c.id}"><span class="sw" style="background:${COL[c.id]}"></span>${c.short}</button>`).join('');
- t.querySelectorAll('button').forEach(b=>b.onclick=()=>{const id=b.dataset.id;dayOn[id]=dayOn[id]===false?true:false;b.classList.toggle('off',dayOn[id]===false);dayCharts.forEach(ch=>{ch.data.datasets=dayDS(ch._key);ch.update();});});
- mkDay('cCpm','cpm',v=>'A$'+Math.round(v));mkDay('cCtr','ctr_link',v=>v.toFixed(1)+'%');mkDay('cHook','hook',v=>v.toFixed(0)+'%');mkDay('cRet','ret_body',v=>v.toFixed(0)+'%');mkDay('cPur','purch',v=>v);
- document.getElementById('dayNote').innerHTML='<b>Leitura:</b> a <b>Avatar IA Morena</b> escalou forte em 06–07/jul (A$198 e A$185/dia, ~5,8k impressões) mantendo CPM baixo (~A$32–35) e retenção de corpo ~12% — sem fadiga de entrega. <b>Mas as vendas não acompanharam</b>: 4 vendas nos 2 dias (CPA ~A$96, acima da média dela). A <b>Persona Ruiva</b> segue com hook alto e corpo fraco (~5%). O <b>ROAS blended caiu de 0,42 → 0,35</b>: a escala dos últimos dias veio mais cara na margem. <b>LPB e BM pausados desde 03/jul</b> — linhas congeladas.';
- setupRange();renderTesters();
+function setPreset(p){
+  const n=D.days.length;
+  if(p==="all"){F.s=0;F.e=n-1;}
+  else{const d=Math.min(+p,n); F.e=n-1; F.s=n-d;}
+  document.getElementById('dStart').value=F.s;
+  document.getElementById('dEnd').value=F.e;
+  render();
 }
-// tab2 range diagnostic
-let RGS=0,RGE=DAYS.length-1;
-function dayAgg(cre,i0,i1){let s={spend:0,impr:0,link:0,cart:0,ckt:0,purch:0,rev:0};
- (cre.daily||[]).forEach(d=>{const i=DAYS.indexOf(d.date);if(i>=i0&&i<=i1){s.spend+=d.spend;s.impr+=d.impr;s.link+=d.link;s.cart+=d.cart;s.ckt+=d.ckt;s.purch+=d.purch;s.rev+=(d.rev||0);}});return s;}
-function sumAll(i0,i1){let t={spend:0,impr:0,link:0,cart:0,ckt:0,purch:0,rev:0};DATA.creatives.forEach(c=>{const s=dayAgg(c,i0,i1);for(let k in t)t[k]+=s[k];});return t;}
-function rate(a,b){return b>0?pct(a/b*100):'–';}
-function diag(s){if(s.purch>0)return['Vendeu','v-good'];if(s.impr<200||s.spend<8)return['Pouca entrega','v-mut'];
- if(s.link===0)return['Entregou, sem clique','v-warn'];if(s.cart===0)return['Clicou, sem carrinho','v-warn'];return['Carrinho sem compra','v-bad'];}
-function chain(s){const seg=(l,v)=>`<div class="stp"><b>${v}</b><small>${l}</small></div>`;const ar=r=>`<div class="ar">▸<span class="rt">${r}</span></div>`;
- return `<div class="fchain">${seg('cliques',int(s.link))}${ar(rate(s.cart,s.link))}${seg('carrinho',int(s.cart))}${ar(rate(s.ckt,s.cart))}${seg('checkout',int(s.ckt))}${ar(rate(s.purch,s.ckt))}${seg('venda',int(s.purch))}</div>`;}
-function renderRange(){const i0=Math.min(RGS,RGE),i1=Math.max(RGS,RGE);
- const T=sumAll(i0,i1),[dt,dc]=diag(T);const lbl=i0===i1?DLABELS[i0]:DLABELS[i0]+' → '+DLABELS[i1];
- const camp=`<div class="fcard"><h3>Campanha · ${lbl} <span class="verdict ${dc}" style="font-size:10px;margin-left:6px">${dt}</span></h3>
-   ${chain(T)}
-   <div class="fkpi"><span>Gasto <b>${money0(T.spend)}</b></span><span>Impr <b>${int(T.impr)}</b></span><span>Vendas <b>${int(T.purch)}</b></span><span>CPA <b>${T.purch>0?money(T.spend/T.purch):'–'}</b></span><span>ROAS <b>${T.spend>0?(T.rev/T.spend).toFixed(2):'–'}</b></span></div></div>`;
- let days='<div class="fcard"><h3>Dia a dia na janela</h3><table><thead><tr><th style="text-align:left">Dia</th><th>Gasto</th><th>Impr</th><th>Cliq</th><th>Carr</th><th>Vend</th><th>Diagnóstico</th></tr></thead><tbody>';
- for(let i=i0;i<=i1;i++){const s=sumAll(i,i),[t2,c2]=diag(s);
-   days+=`<tr><td style="text-align:left">${DLABELS[i]}</td><td>${money0(s.spend)}</td><td>${int(s.impr)}</td><td>${int(s.link)}</td><td>${int(s.cart)}</td><td>${int(s.purch)}</td><td><div class="diagcell"><span class="verdict ${c2}" style="font-size:9.5px">${t2}</span></div></td></tr>`;}
- days+='</tbody></table></div>';
- const rows=DATA.creatives.map(c=>{const s=dayAgg(c,i0,i1),[t2,c2]=diag(s);
-   return `<tr><td style="text-align:left"><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${COL[c.id]};margin-right:6px"></span>${c.short}</td><td>${money0(s.spend)}</td><td>${int(s.impr)}</td><td>${int(s.link)}</td><td>${int(s.cart)}</td><td>${int(s.ckt)}</td><td>${int(s.purch)}</td><td>${rate(s.cart,s.link)}</td><td>${rate(s.purch,s.cart)}</td><td><div class="diagcell"><span class="verdict ${c2}" style="font-size:9.5px">${t2}</span></div></td></tr>`;}).join('');
- const cre=`<div class="chartbox" style="padding-bottom:4px;overflow-x:auto"><table><thead><tr><th style="text-align:left">Criativo</th><th>Gasto</th><th>Impr</th><th>Cliq</th><th>Carr</th><th>Ckt</th><th>Vend</th><th>Clq→Carr</th><th>Carr→Venda</th><th>Diagnóstico</th></tr></thead><tbody>${rows}</tbody></table></div>`;
- document.getElementById('rangeOut').innerHTML=`<div class="fgrid">${camp}${days}</div>${cre}
-   <div class="note"><b>Como ler:</b> <span class="verdict v-good" style="font-size:9.5px">Vendeu</span> converteu · <span class="verdict v-mut" style="font-size:9.5px">Pouca entrega</span> gastou pouco — 0 venda aqui é <b>falta de volume</b> · <span class="verdict v-warn" style="font-size:9.5px">Clicou, sem carrinho</span> travou antes do carrinho · <span class="verdict v-bad" style="font-size:9.5px">Carrinho sem compra</span> não fechou (checkout/preço — ou venda atribuída depois). ⚠ Em janelas curtas a amostra é pequena; confirme fadiga junto do CPM/retenção.</div>`;
+function markPreset(){
+  const n=D.days.length, span=F.e-F.s+1;
+  let act="";
+  if(F.s===0&&F.e===n-1) act="all";
+  else if(F.e===n-1&&span===7) act="7";
+  else if(F.e===n-1&&span===3) act="3";
+  else if(F.e===n-1&&span===1) act="1";
+  document.querySelectorAll('#presets button').forEach(b=>b.classList.toggle('on',b.dataset.p===act));
 }
-function setupRange(){const ss=document.getElementById('rgStart'),se=document.getElementById('rgEnd');
- const opts=DLABELS.map((l,i)=>`<option value="${i}">${l}</option>`).join('');
- ss.innerHTML=opts;se.innerHTML=opts;ss.value=RGS;se.value=RGE;
- ss.onchange=()=>{RGS=+ss.value;renderRange();};se.onchange=()=>{RGE=+se.value;renderRange();};
- document.querySelectorAll('#tab-dia .rgpreset').forEach(b=>b.onclick=()=>{const n=DLABELS.length-1;if(b.dataset.p==='all'){RGS=0;RGE=n;}else{RGS=n;RGE=n;}ss.value=RGS;se.value=RGE;renderRange();});
- renderRange();}
-function renderTesters(){
- const T=DATA.testers;
- const rows=T.map(t=>`<tr><td style="text-align:left">${t.name}</td><td>${money0(t.spend)}</td><td>${int(t.impr)}</td><td>${int(t.link)}</td><td>${int(t.cart)}</td><td>${int(t.ckt)}</td><td>${int(t.purch)}</td><td>${t.days}</td><td><div class="diagcell"><span class="stag">${t.purch>0?t.purch+' venda':'sem venda'}</span></div></td></tr>`).join('');
- document.getElementById('tstTable').innerHTML=`<thead><tr><th style="text-align:left">Criativo</th><th>Gasto</th><th>Impr</th><th>Cliq</th><th>Carr</th><th>Ckt</th><th>Vend</th><th>Dias</th><th></th></tr></thead><tbody>${rows}</tbody>`;
- const ts=T.reduce((a,t)=>({spend:a.spend+t.spend,impr:a.impr+t.impr,purch:a.purch+t.purch}),{spend:0,impr:0,purch:0});
- document.getElementById('tstSum').innerHTML=`<b>${T.length} criativos</b> em teste · gasto <b>${money0(ts.spend)}</b> · <b>${int(ts.impr)}</b> impressões · <b>${ts.purch} venda${ts.purch===1?'':'s'}</b>. Verba em não-convertedores — cortar os de maior gasto sem sinal (Callout All Tired A$91, Hey Google A$71, Monitor+Produto A$58) ou dar mais tempo/orçamento aos que mostrarem clique→carrinho.`;
+function winLabel(){
+  const ctyTxt = F.cty==="all"?"todos os países":`${CFLAG[F.cty]||""} ${CNAME(F.cty)}`;
+  document.getElementById('winlabel').innerHTML=`Mostrando <b>${D.dlabels[F.s]} → ${D.dlabels[F.e]}</b> · ${ctyTxt}`;
 }
 
-// ---------- TAB 3: hourly ----------
-let hourCharts=[],hourOn={};
-function hourCreDS(){return DATA.creatives.map(c=>{const map={};(DATA.hourlyByCreative[c.id]||[]).forEach(h=>{if(h.cpm!=null)map[h.hour]=h.cpm;});
- return{label:c.short,borderColor:COL[c.id],backgroundColor:COL[c.id],tension:.3,borderWidth:2,pointRadius:2,pointHoverRadius:5,spanGaps:true,hidden:hourOn[c.id]===false,
-  data:Array.from({length:24},(_,h)=>h in map?map[h]:null)};});}
-function heatCol(v){if(v==null)return '';if(v<38)return '#1f8a5b';if(v<46)return '#5aa457';if(v<54)return '#caa42a';if(v<62)return '#d9782c';return '#cc3d33';}
-function renderHeat(){let s='<div class="heat"><div></div>'+Array.from({length:24},(_,i)=>`<div class="hh">${String(i).padStart(2,'0')}</div>`).join('');
- DATA.creatives.forEach(c=>{s+=`<div class="hl"><span class="sw" style="background:${COL[c.id]}"></span>${c.short}</div>`;
-  const arr=DATA.hourlyByCreative[c.id]||[];
-  for(let i=0;i<24;i++){const r=arr[i],v=r&&r.cpm!=null?r.cpm:null;
-   s+=`<div class="hc${v==null?' empty':''}"${v==null?'':' style="background:'+heatCol(v)+'"'} title="${String(i).padStart(2,'0')}h · ${c.short}${v==null?' · sem entrega':' · CPM A$'+v.toFixed(2)+' · '+r.impr+' impr'}">${v==null?'·':Math.round(v)}</div>`;}});
- s+='</div>';document.getElementById('hourHeat').innerHTML=s;}
-function renderHourly(){
- const H=DATA.hourly,labels=H.map(h=>String(h.hour).padStart(2,'0')+'h');
- new Chart(document.getElementById('cHour'),{data:{labels,datasets:[
-   {type:'bar',label:'Gasto',data:H.map(h=>h.spend),backgroundColor:'rgba(76,194,255,.28)',borderColor:INFO,borderWidth:1,yAxisID:'y',order:2},
-   {type:'line',label:'CPM',data:H.map(h=>h.cpm),borderColor:WARN,backgroundColor:WARN,borderWidth:2,tension:.3,pointRadius:2,yAxisID:'y1',order:1}]},
-  options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
-   plugins:{legend:{labels:{color:M,font:{family:"'IBM Plex Mono'",size:11},boxWidth:12}},tooltip:{backgroundColor:TIP,borderColor:GRID,borderWidth:1,titleColor:TX,bodyColor:M,padding:10,callbacks:{label:c=>' '+c.dataset.label+': '+(c.dataset.label==='Gasto'?money(c.parsed.y):'A$'+c.parsed.y.toFixed(2))}}},
-   scales:{x:{grid:{color:GRID},ticks:{color:M,font:{family:"'IBM Plex Mono'",size:10}}},
-    y:{position:'left',grid:{color:GRID},ticks:{color:M,font:{family:"'IBM Plex Mono'",size:10},callback:v=>'A$'+v},title:{display:true,text:'Gasto',color:M}},
-    y1:{position:'right',grid:{drawOnChartArea:false},ticks:{color:WARN,font:{family:"'IBM Plex Mono'",size:10},callback:v=>'A$'+v},title:{display:true,text:'CPM',color:WARN}}}}});
- const tg=document.getElementById('hourToggles');
- tg.innerHTML=DATA.creatives.map(c=>`<button data-id="${c.id}"><span class="sw" style="background:${COL[c.id]}"></span>${c.short}</button>`).join('');
- const creChart=new Chart(document.getElementById('cHourCre'),{type:'line',data:{labels,datasets:hourCreDS()},options:baseOpts(v=>'A$'+v)});
- hourCharts=[creChart];
- tg.querySelectorAll('button').forEach(b=>b.onclick=()=>{const id=b.dataset.id;hourOn[id]=hourOn[id]===false?true:false;b.classList.toggle('off',hourOn[id]===false);creChart.data.datasets=hourCreDS();creChart.update();});
- renderHeat();
- new Chart(document.getElementById('cHourCtr'),{type:'line',data:{labels,datasets:[{label:'CTR',data:H.map(h=>h.ctr),borderColor:GOOD,backgroundColor:'rgba(70,224,160,.1)',fill:true,tension:.3,pointRadius:2,borderWidth:2}]},options:baseOpts(v=>v+'%')});
- const byCpm=[...H].sort((a,b)=>a.cpm-b.cpm),cheap=byCpm.slice(0,4),pricey=byCpm.slice(-4).reverse();
- const spendP=pricey.reduce((s,h)=>s+h.spend,0);
- const row=a=>a.map(h=>`<tr><td>${String(h.hour).padStart(2,'0')}h</td><td>${money(h.cpm)}</td><td>${money(h.spend)}</td><td>${pct(h.ctr)}</td></tr>`).join('');
- document.getElementById('hourStats').innerHTML=`<div class="chartbox" style="padding-bottom:4px"><h3>Campanha · horas mais baratas</h3><p class="cx">melhor custo</p>
-   <table><thead><tr><th>Hora</th><th>CPM</th><th>Gasto</th><th>CTR</th></tr></thead><tbody>${row(cheap)}</tbody></table>
-   <h3 style="margin-top:16px">Campanha · horas mais caras</h3><p class="cx">custo alto — revisar</p><table><tbody>${row(pricey)}</tbody></table></div>`;
- document.getElementById('hourNote').innerHTML=`<b>Padrão da campanha (11 dias):</b> a tarde/início de noite (15h–19h) roda com CPM baixo (A$36–39) e CTR igual ou melhor; a madrugada/manhã (04h–08h) é a mais cara (A$56–59). As 4 horas de CPM mais alto juntas gastaram <b>${money(spendP)}</b>.<br><br><b>Por criativo:</b> a <b>Avatar IA Morena</b> (maior volume) puxa o CPM médio pra baixo, mais barata 16h–18h (~A$35) e cara na madrugada. <b>Ruiva</b> segue a direção; <b>LPB</b> e <b>BM</b> (pausados) ficam como referência histórica — CPM por hora deles é ruído.<br><br><b>Próximo:</b> cruzar com a receita real do Shopify por hora fecha o <b>ROAS por hora</b> e confirma quais horas cortar.`;
+// ---------- KPIs ----------
+function kpiRow(m,el){
+  const roasC = m.roas>=1?"pos":(m.roas>0?"neg":"");
+  document.getElementById(el).innerHTML=`
+    <div class="kpi"><div class="k">Gasto</div><div class="v">${money0(m.s)}</div></div>
+    <div class="kpi"><div class="k">Compras</div><div class="v">${num(m.p)}</div></div>
+    <div class="kpi"><div class="k">Receita</div><div class="v">${money0(m.r)}</div></div>
+    <div class="kpi"><div class="k">ROAS</div><div class="v ${roasC}">${dec(m.roas)}</div></div>
+    <div class="kpi"><div class="k">Custo/compra</div><div class="v">${m.p?money0(m.cpp):"—"}</div></div>
+    <div class="kpi"><div class="k">ATC</div><div class="v">${num(m.ct)}</div></div>
+    <div class="kpi"><div class="k">Custo/ATC</div><div class="v">${m.ct?money(m.cpatc):"—"}</div></div>`;
 }
 
-// ---------- TAB 4: countries ----------
-function renderCountry(){
- const K=DATA.countries,cardCol={AU:INFO,NZ:GOOD,GB:WARN,US:BAD},verd={AU:['OTIMIZAR','v-warn'],NZ:['ESCALAR / ISOLAR','v-good'],GB:['EXCLUIR','v-bad'],US:['EXCLUIR','v-bad']};
- document.getElementById('countryCards').innerHTML=K.map(c=>{const[vt,vc]=verd[c.code]||['',''];
-  return `<div class="kpi" style="border-top:3px solid ${cardCol[c.code]}"><div class="k">${c.name} · ${c.code}</div>
-   <div class="v">${money(c.cpm)}<span style="font-size:12px;color:var(--mut)"> CPM</span></div>
-   <div class="d">CPC ${money(c.cpc)} · CTR ${pct(c.ctr)} · ${c.purch} vendas</div>
-   <div style="margin-top:9px"><span class="verdict ${vc}" style="font-size:10px">${vt}</span></div></div>`;}).join('');
- const labels=K.map(c=>c.code);
- new Chart(document.getElementById('cCty'),{type:'bar',data:{labels,datasets:[
-   {label:'CPM',data:K.map(c=>c.cpm),backgroundColor:'rgba(76,194,255,.55)'},
-   {label:'CPC',data:K.map(c=>c.cpc),backgroundColor:'rgba(167,139,250,.6)',yAxisID:'y1'}]},
-  options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:M,boxWidth:12,font:{family:"'IBM Plex Mono'",size:11}}},tooltip:{backgroundColor:TIP,borderColor:GRID,borderWidth:1,titleColor:TX,bodyColor:M}},
-   scales:{x:{grid:{color:GRID},ticks:{color:M,font:{family:"'IBM Plex Mono'"}}},
-    y:{grid:{color:GRID},ticks:{color:M,callback:v=>'A$'+v,font:{family:"'IBM Plex Mono'",size:10}},title:{display:true,text:'CPM',color:M}},
-    y1:{position:'right',grid:{drawOnChartArea:false},ticks:{color:VIOL,callback:v=>'A$'+v,font:{family:"'IBM Plex Mono'",size:10}},title:{display:true,text:'CPC',color:VIOL}}}}});
- new Chart(document.getElementById('cCtyRoas'),{type:'bar',data:{labels,datasets:[{label:'ROAS',data:K.map(c=>c.roas),backgroundColor:K.map(c=>c.roas>=.4?GOOD:(c.roas>0?WARN:BAD))}]},
-  options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{backgroundColor:TIP,borderColor:GRID,borderWidth:1,titleColor:TX,bodyColor:M}},
-   scales:{x:{grid:{color:GRID},ticks:{color:M,font:{family:"'IBM Plex Mono'"}}},y:{grid:{color:GRID},ticks:{color:M,font:{family:"'IBM Plex Mono'",size:10}},beginAtZero:true}}}});
- document.getElementById('ctyTable').innerHTML=`<thead><tr><th>País</th><th>Gasto</th><th>Impr.</th><th>Cliques</th><th>CTR</th><th>CPC</th><th>CPM</th><th>Freq.</th><th>Vendas</th><th>ROAS</th></tr></thead>
-  <tbody>${K.map(c=>`<tr><td><div class="cell-name"><span class="flag">${c.code}</span>${c.name}</div></td><td>${money(c.spend)}</td><td>${int(c.impr)}</td><td>${int(c.link)}</td><td>${pct(c.ctr)}</td><td>${money(c.cpc)}</td><td>${money(c.cpm)}</td><td>${c.freq.toFixed(2)}</td><td>${c.purch}</td><td>${c.roas.toFixed(2)}</td></tr>`).join('')}</tbody>`;
- document.getElementById('ctyNote').innerHTML='<b>Nova Zelândia ainda é a mais barata</b> (CPM A$28,36 vs A$46,57 AU; CPC A$0,67 vs A$1,16) e mantém ROAS um pouco melhor (0,34 vs 0,27). <b>Mas atenção:</b> nos últimos 2 dias a NZ recebeu mais verba e <b>não trouxe venda nova</b> — o ROAS dela caiu de 0,45 → 0,34, e as 5 vendas de 06–07/jul foram <b>todas AU</b>. A vantagem da NZ estreitou. <b>EUA e Reino Unido</b> juntos gastaram ~A$19, CPM altíssimo (US A$120) e <b>zero vendas</b>: excluir. Antes de escalar a NZ, dar a ela um <b>conjunto próprio com teto de CPA</b> e ver se converte — não abrir verba às cegas.';
+// ---------- ABA AD SETS ----------
+const ADCOLS=[
+  {k:"name",t:"Ad set"},{k:"verdict",t:"Veredito"},
+  {k:"s",t:"Gasto"},{k:"i",t:"Impr."},{k:"cpm",t:"CPM"},{k:"ctr",t:"CTR"},
+  {k:"l",t:"Cliq. link"},{k:"cpc",t:"CPC"},{k:"ct",t:"ATC"},{k:"cpatc",t:"Custo/ATC"},
+  {k:"co",t:"Checkout"},{k:"p",t:"Compras"},{k:"cpp",t:"Custo/compra"},{k:"r",t:"Receita"},{k:"roas",t:"ROAS"}
+];
+function renderAds(){
+  const g=aggregate(x=>x.a,false);
+  const rows=Object.values(g).map(e=>({...derive(e), idx:e._k, meta:D.adsets[e._k]}));
+  const T=derive(Object.values(g).reduce((a,e)=>{acc(a,e);return a;},blank()));
+  kpiRow(T,'adsKpis');
+  const sk=SORT.ads;
+  rows.sort((a,b)=> sk.k==="name" ? a.meta.name.localeCompare(b.meta.name)*(-sk.dir)
+                                  : (a[sk.k]-b[sk.k])*sk.dir);
+  let h=`<thead><tr>`+ADCOLS.map(c=>`<th data-k="${c.k}" class="${sk.k===c.k?'sorted':''}">${c.t}${sk.k===c.k?(sk.dir<0?" ↓":" ↑"):""}</th>`).join('')+`</tr></thead><tbody>`;
+  if(!rows.length) h+=`<tr><td colspan="${ADCOLS.length}" style="text-align:center;color:var(--mut);padding:26px">Sem entrega nesse filtro.</td></tr>`;
+  for(const r of rows){
+    const [vt,vc]=adVerdict(r);
+    const st = r.meta.status==="Ativo"?`<span class="st on">ativo</span>`:`<span class="st">pausado</span>`;
+    const open=OPEN[r.idx];
+    h+=`<tr class="grp" data-idx="${r.idx}">
+      <td><span class="name"><span class="caret ${open?'open':''}">▶</span>${r.meta.name}${st}</span></td>
+      <td style="text-align:left"><span class="badge ${vc}">${vt}</span></td>
+      <td>${money0(r.s)}</td><td class="dim">${num(r.i)}</td><td>${money(r.cpm)}</td>
+      <td>${pct(r.ctr)}</td><td class="dim">${num(r.l)}</td><td>${r.l?money(r.cpc):"—"}</td>
+      <td>${num(r.ct)}</td><td>${r.ct?money(r.cpatc):"—"}</td><td class="dim">${num(r.co)}</td>
+      <td>${num(r.p)}</td><td>${r.p?money0(r.cpp):"—"}</td><td>${money0(r.r)}</td>
+      <td class="${roasCls(r.roas)}">${dec(r.roas)}</td></tr>`;
+    if(open) h+=subRows(r.idx);
+  }
+  h+=`</tbody>`;
+  document.getElementById('adsTable').innerHTML=h;
+  document.querySelectorAll('#adsTable thead th[data-k]').forEach(th=>{
+    if(th.dataset.k==="name"||th.dataset.k==="verdict") return;
+    th.onclick=()=>{const k=th.dataset.k; if(SORT.ads.k===k)SORT.ads.dir*=-1; else SORT.ads={k,dir:-1}; renderAds();};
+  });
+  document.querySelectorAll('#adsTable tr.grp').forEach(tr=>{
+    tr.onclick=()=>{const i=+tr.dataset.idx; OPEN[i]=!OPEN[i]; renderAds();};
+  });
+  const withP=rows.filter(r=>r.p>0);
+  const best=[...withP].sort((a,b)=>a.cpp-b.cpp)[0];
+  const bleed=rows.filter(r=>r.p===0&&r.s>=15).sort((a,b)=>b.s-a.s);
+  let n=`<b>Leitura:</b> ${rows.length} ad set${rows.length!==1?'s':''} com entrega no filtro. `;
+  if(best) n+=`Melhor custo/venda: <b>${best.meta.name}</b> (${money0(best.cpp)}, ROAS ${dec(best.roas)}). `;
+  if(bleed.length) n+=`Gastando sem venda: `+bleed.slice(0,3).map(r=>`<b>${r.meta.name}</b> (${money0(r.s)})`).join(", ")+`. `;
+  n+=`Clique numa linha pra ver a quebra por país.`;
+  document.getElementById('adsNote').innerHTML=n;
+}
+function subRows(idx){
+  const g={};
+  for(const x of D.cells){ if(x.a!==idx) continue; if(x.d<F.s||x.d>F.e) continue;
+    let e=g[x.c]; if(!e){e=g[x.c]=blank();e._k=x.c;} acc(e,x); }
+  const rows=Object.values(g).map(derive).sort((a,b)=>b.s-a.s);
+  if(!rows.length) return "";
+  let h="";
+  for(const r of rows){
+    h+=`<tr class="sub"><td>${CFLAG[r._k]||"🏳️"} ${CNAME(r._k)}</td>
+      <td style="text-align:left"></td>
+      <td>${money0(r.s)}</td><td>${num(r.i)}</td><td>${money(r.cpm)}</td><td>${pct(r.ctr)}</td>
+      <td>${num(r.l)}</td><td>${r.l?money(r.cpc):"—"}</td><td>${num(r.ct)}</td><td>${r.ct?money(r.cpatc):"—"}</td>
+      <td>${num(r.co)}</td><td>${num(r.p)}</td><td>${r.p?money0(r.cpp):"—"}</td><td>${money0(r.r)}</td>
+      <td class="${roasCls(r.roas)}">${dec(r.roas)}</td></tr>`;
+  }
+  return h;
 }
 
-// ---------- TAB 5: decisions ----------
-function renderDecisions(){
- const acts=[
-  {cls:'esc',b:'b-esc',tag:'Escalar com teto',h:'Avatar IA Morena — subir, mas com teto de CPA',items:['<b>Motor de volume</b>: <span class="m">18 vendas, 29k impressões, A$1.186</span> — 18 das 27 vendas da campanha.','<b>Alerta de eficiência</b>: em 06–07/jul escalou pra A$383 e trouxe <span class="m">4 vendas (CPA ~A$96)</span>, contra CPA médio A$65,90 — a margem piora conforme sobe.','Melhor retenção de corpo <span class="m">(75%/3s = 12,6%)</span> e CPM baixo (~A$35).','Ação: continuar, mas com <b>teto de CPA</b> e subidas de 15–20%; parar de escalar se o CPA passar do limite de margem.']},
-  {cls:'adj',b:'b-adj',tag:'Ajuste de criativo',h:'Refazer o corpo do vídeo (gargalo real)',items:['Retenção de corpo baixa em quase todos: <span class="m">Ruiva 5,4% · LPB 4,7% · BM 3,3%</span>.','Exceção: <b>Morena 12,6%</b> — usar a estrutura dela como molde do meio.','Hook não é o problema <span class="m">(33–39%)</span>: entra e sai no meio. E o funil de página caiu ao escalar (<span class="m">Morena checkout→venda 42%→37,5%</span>).','Ação: variações com o mesmo hook + corpo mais curto/forte.']},
-  {cls:'pais',b:'b-pais',tag:'Países',h:'Excluir US/GB · conjunto próprio p/ NZ com teto',items:['Excluir <b>EUA</b> (CPM A$120, 0 venda) e <b>Reino Unido</b> (CPM A$62, 0 venda).','<b>NZ mais barata</b> (CPM A$28 vs A$47) e ROAS levemente melhor (0,34 vs 0,27), <b>mas</b> os últimos 2 dias de verba na NZ <span class="m">não converteram</span> — as 5 vendas recentes foram AU.','Ação: em vez de escalar às cegas, <b>isolar a NZ num conjunto próprio com teto de CPA</b> e medir antes.']},
-  {cls:'adj',b:'b-adj',tag:'Dayparting',h:'Concentrar na tarde/noite',items:['CPM barato <span class="m">15h–19h (A$36–39)</span>; caro <span class="m">04h–08h (A$56–59)</span>.','Ação: reduzir/cortar madrugada-manhã e concentrar na janela eficiente pra baixar o CPM médio.','<b>Pendente:</b> cruzar com receita real do Shopify por hora pra cortar por ROAS, não só por CPM.']},
-  {cls:'nova',b:'b-nova',tag:'Foco',h:'Priorizar conversão antes de mais orçamento',items:['<b>13 testers</b>: <span class="m">A$447, 0 venda</span> — manter cortados os de maior gasto (Callout All Tired A$91, Hey Google A$71, Monitor+Produto A$58).','<b>LPB e BM já pausados</b> desde 03/jul — ok, volume/eficiência não justificavam.','⚠ <b>ROAS blended caiu 0,42 → 0,35</b> ao estender pra 11 dias: a campanha está <b>escalando volume mais rápido que a eficiência</b>.','Ação: antes de subir mais verba, consertar <b>conversão</b> (corpo do vídeo + página) e cravar o <b>teto de CPA</b> por criativo.']},
- ];
- document.getElementById('deck').innerHTML=acts.map(a=>`<div class="act ${a.cls}"><div class="ak"><span class="badge ${a.b}">${a.tag}</span><h3>${a.h}</h3></div><ul>${a.items.map(i=>`<li>${i}</li>`).join('')}</ul></div>`).join('');
- document.getElementById('decCaveat').innerHTML='<b>Limites desta leitura:</b> atribuição mista por criativo (1 e 7 dias) · <b>06–07/jul podem maturar levemente</b> (08/jul excluído por ser parcial) · dados costurados de dois exports (27/jun–05/jul + 06–07/jul), reconciliados com a API do Meta · ROAS de front-end &lt; 1 (rentabilidade real no backend/LTV) · hook = reproduções de 3s ÷ impressões (proxy) · checkout/carrinho só por criativo/dia, não por hora nem país · <b>ROAS por hora pendente do Shopify</b> · amostras pequenas: tendências valem mais que valores isolados.';
+// ---------- ABA PAÍSES ----------
+const CTYCOLS=[
+  {k:"name",t:"País"},{k:"verdict",t:"Veredito"},
+  {k:"s",t:"Gasto"},{k:"i",t:"Impr."},{k:"cpm",t:"CPM"},{k:"cpc",t:"CPC"},{k:"ctr",t:"CTR"},
+  {k:"freq",t:"Freq."},{k:"ct",t:"ATC"},{k:"cpatc",t:"Custo/ATC"},
+  {k:"p",t:"Compras"},{k:"cpp",t:"Custo/compra"},{k:"r",t:"Receita"},{k:"roas",t:"ROAS"}
+];
+function renderCty(){
+  const g=aggregate(x=>x.c,true);   // aba país ignora o filtro de país
+  const rows=Object.values(g).map(e=>({...derive(e), code:e._k}));
+  const T=derive(Object.values(g).reduce((a,e)=>{acc(a,e);return a;},blank()));
+  kpiRow(T,'ctyKpis');
+  const sk=SORT.cty;
+  rows.sort((a,b)=> sk.k==="name" ? CNAME(a.code).localeCompare(CNAME(b.code))*(-sk.dir)
+                                  : (a[sk.k]-b[sk.k])*sk.dir);
+  let h=`<thead><tr>`+CTYCOLS.map(c=>`<th data-k="${c.k}" class="${sk.k===c.k?'sorted':''}">${c.t}${sk.k===c.k?(sk.dir<0?" ↓":" ↑"):""}</th>`).join('')+`</tr></thead><tbody>`;
+  if(!rows.length) h+=`<tr><td colspan="${CTYCOLS.length}" style="text-align:center;color:var(--mut);padding:26px">Sem entrega nesse período.</td></tr>`;
+  for(const r of rows){
+    const [vt,vc]=ctyVerdict(r);
+    h+=`<tr>
+      <td><span class="name flag">${CFLAG[r.code]||"🏳️"} ${CNAME(r.code)}</span></td>
+      <td style="text-align:left"><span class="badge ${vc}">${vt}</span></td>
+      <td>${money0(r.s)}</td><td class="dim">${num(r.i)}</td><td>${money(r.cpm)}</td>
+      <td>${r.l?money(r.cpc):"—"}</td><td>${pct(r.ctr)}</td><td class="dim">${dec(r.freq)}</td>
+      <td>${num(r.ct)}</td><td>${r.ct?money(r.cpatc):"—"}</td>
+      <td>${num(r.p)}</td><td>${r.p?money0(r.cpp):"—"}</td><td>${money0(r.r)}</td>
+      <td class="${roasCls(r.roas)}">${dec(r.roas)}</td></tr>`;
+  }
+  h+=`</tbody>`;
+  document.getElementById('ctyTable').innerHTML=h;
+  document.querySelectorAll('#ctyTable thead th[data-k]').forEach(th=>{
+    if(th.dataset.k==="name"||th.dataset.k==="verdict") return;
+    th.onclick=()=>{const k=th.dataset.k; if(SORT.cty.k===k)SORT.cty.dir*=-1; else SORT.cty={k,dir:-1}; renderCty();};
+  });
+  drawCtyChart(rows);
+  const withP=rows.filter(r=>r.p>0).sort((a,b)=>b.roas-a.roas);
+  const bleed=rows.filter(r=>r.p===0&&r.s>=10).sort((a,b)=>b.s-a.s);
+  let n="";
+  if(withP[0]) n+=`<b>${CNAME(withP[0].code)}</b> lidera em retorno (ROAS ${dec(withP[0].roas)}, ${withP[0].p} venda${withP[0].p!==1?'s':''}, CPM ${money(withP[0].cpm)}). `;
+  if(bleed.length) n+=`Gasto sem venda: `+bleed.map(r=>`<b>${CNAME(r.code)}</b> (${money0(r.s)}, CPM ${money(r.cpm)})`).join(", ")+` — candidatos a excluir/isolar. `;
+  n+=`Confirmar com mais dias antes de excluir em definitivo.`;
+  document.getElementById('ctyNote').innerHTML=n;
 }
-function renderFoot(){
- document.getElementById('foot').innerHTML=`<b>Fontes:</b> funil (carrinho/checkout/venda) de dois exports anúncio×dia costurados · vídeo, hora e país da API do Meta (via conector) · reconciliado (27 compras = AU 22 + NZ 5).<br>
-  <b>Janelas:</b> funil e vídeo ${DATA.meta.window_funnel} · hora ${DATA.meta.window_hourly} · país ${DATA.meta.window_country}. <b>Retrato de ${DATA.meta.generated}</b> — Shopify (ROAS/hora) pendente.`;
+function drawCtyChart(rows){
+  const top=[...rows].sort((a,b)=>b.s-a.s).slice(0,8);
+  const labels=top.map(r=>CNAME(r.code));
+  if(ctyChart) ctyChart.destroy();
+  ctyChart=new Chart(document.getElementById('ctyChart'),{data:{labels,datasets:[
+    {type:'bar',label:'Gasto (A$)',data:top.map(r=>+r.s.toFixed(0)),backgroundColor:'rgba(57,135,229,.55)',
+      borderColor:'#3987e5',borderWidth:1,yAxisID:'y',order:2},
+    {type:'line',label:'ROAS',data:top.map(r=>+r.roas.toFixed(2)),borderColor:'#2fb37a',backgroundColor:'#2fb37a',
+      pointRadius:4,tension:.25,yAxisID:'y1',order:1}
+  ]},options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
+    plugins:{legend:{labels:{color:'#c3c2b7',font:{size:12}}}},
+    scales:{
+      x:{ticks:{color:'#8f8d86'},grid:{color:'#222'}},
+      y:{position:'left',ticks:{color:'#8f8d86',callback:v=>'A$'+v},grid:{color:'#222'},title:{display:true,text:'Gasto',color:'#8f8d86'}},
+      y1:{position:'right',ticks:{color:'#2fb37a'},grid:{drawOnChartArea:false},title:{display:true,text:'ROAS',color:'#2fb37a'},suggestedMin:0,suggestedMax:2}
+    }}});
 }
-const built={dia:false,hora:false,pais:false,dec:false};
-let CUR='funil';
-function activate(t){CUR=t;
- document.querySelectorAll('nav.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
- document.querySelectorAll('.tab').forEach(s=>s.classList.toggle('on',s.id==='tab-'+t));
- if(t==='dia'&&!built.dia){renderDaily();built.dia=true;}
- if(t==='hora'&&!built.hora){renderHourly();built.hora=true;}
- if(t==='pais'&&!built.pais){renderCountry();built.pais=true;}
- if(t==='dec'&&!built.dec){renderDecisions();built.dec=true;}
- setTimeout(()=>{[...dayCharts,...hourCharts].forEach(c=>c.resize());window.dispatchEvent(new Event('resize'));},30);
+
+// ---------- render / navegação ----------
+function render(){
+  winLabel(); markPreset();
+  if(CURTAB==="ads") renderAds(); else renderCty();
 }
-document.querySelectorAll('nav.tabs button').forEach(b=>b.onclick=()=>activate(b.dataset.t));
-function refreshTheme(){M=css('--mut');GRID=css('--grid');TX=css('--tx');WARN=css('--warn');GOOD=css('--good');INFO=css('--info');VIOL=css('--viol');BAD=css('--bad');TIP=css('--tooltip-bg');COL=mkCOL();Chart.defaults.color=M;}
-function setTheme(t){document.documentElement.dataset.theme=t;
- document.getElementById('themeLbl').textContent=t==='light'?'Escuro':'Claro';
- document.getElementById('themeBtn').firstChild.textContent=t==='light'?'🌙 ':'☀️ ';
- refreshTheme();
- document.querySelectorAll('canvas').forEach(cv=>{const c=Chart.getChart(cv);if(c)c.destroy();});
- dayCharts=[];hourCharts=[];
- t1render();
- built.dia=built.hora=built.pais=false;
- activate(CUR);}
-document.getElementById('themeBtn').onclick=()=>setTheme(document.documentElement.dataset.theme==='light'?'dark':'light');
-Chart.defaults.font.family="'Space Grotesk',sans-serif";Chart.defaults.color=M;
-renderTop();setupT1();renderFoot();
+function switchCampaign(k){
+  if(k===CURCAMP) return;
+  CURCAMP=k; D=CAMPAIGNS[k];
+  F={s:0,e:D.days.length-1,cty:"all"}; OPEN={};
+  buildCampSel(); fillDaySelects(); fillCtyFilter(); setSub(); render();
+}
+function buildCampSel(){
+  document.getElementById('campSel').innerHTML=CAMP_ORDER.map(k=>{
+    const m=CAMPAIGNS[k].meta;
+    return `<button data-k="${k}" class="${k===CURCAMP?'on':''} ${m.active?'':'paused'}">${m.short_label}</button>`;
+  }).join('');
+  document.querySelectorAll('#campSel button').forEach(b=>b.onclick=()=>switchCampaign(b.dataset.k));
+}
+function setSub(){
+  const m=D.meta;
+  document.getElementById('subline').innerHTML=
+    `<b>${m.campaign}</b> · conta MyeBike (1082370898831787) · janela ${m.window} · atualizado ${m.generated}`;
+  document.getElementById('foot').innerHTML=
+    `<b>Fonte:</b> 100% da Graph API do Meta (usuário do sistema), nível <b>ad set × país × dia</b> — funil (carrinho/checkout/venda), CPM/CTR/CPC e ROAS por país, tudo automático. `+
+    `Régua dos vereditos: custo por venda vs. AOV <b>A$${AOV.toFixed(2)}</b> (break-even ROAS 1,0). `+
+    `ROAS é de front-end (rentabilidade real depende de LTV/backend). Vendas conferem com o Gerenciador. Atualizado em <b>${m.generated}</b>.`;
+}
+
+// listeners
+document.getElementById('dStart').onchange=e=>{F.s=+e.target.value; if(F.s>F.e){F.e=F.s;document.getElementById('dEnd').value=F.e;} render();};
+document.getElementById('dEnd').onchange=e=>{F.e=+e.target.value; if(F.e<F.s){F.s=F.e;document.getElementById('dStart').value=F.s;} render();};
+document.getElementById('ctyFilter').onchange=e=>{F.cty=e.target.value; render();};
+document.querySelectorAll('#presets button').forEach(b=>b.onclick=()=>setPreset(b.dataset.p));
+document.querySelectorAll('nav.tabs button').forEach(b=>b.onclick=()=>{
+  CURTAB=b.dataset.tab;
+  document.querySelectorAll('nav.tabs button').forEach(x=>x.classList.toggle('on',x===b));
+  document.getElementById('tab-ads').classList.toggle('on',CURTAB==="ads");
+  document.getElementById('tab-cty').classList.toggle('on',CURTAB==="cty");
+  render();
+});
+
+// init
+F={s:0,e:D.days.length-1,cty:"all"};
+buildCampSel(); fillDaySelects(); fillCtyFilter(); setSub(); render();
 </script>
 </body>
 </html>
