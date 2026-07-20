@@ -175,13 +175,18 @@
   <section class="tab on" id="tab-geral">
     <p class="tabhead">A conta inteira (<b>todas as campanhas somadas</b>) no período escolhido. Números de anúncio vêm do Meta; <b>faturamento real, reembolso e order bump</b> vêm do Shopify.</p>
     <div class="filters" style="margin-top:0">
-      <div class="fg"><label>Período</label>
+      <div class="fg"><label>Atalhos</label>
         <div class="presets" id="ovPresets">
-          <button data-p="7">Últimos 7 dias</button>
-          <button data-p="30" class="on">Últimos 30 dias</button>
+          <button data-p="7">7 dias</button>
+          <button data-p="30" class="on">30 dias</button>
+          <button data-p="all">Tudo</button>
         </div>
       </div>
+      <div class="fg"><label>Data (personalizado)</label>
+        <div class="row"><select id="ovStart"></select><span style="color:var(--mut)">→</span><select id="ovEnd"></select></div>
+      </div>
     </div>
+    <p class="winlabel" id="ovWin"></p>
     <div class="kpis" id="ovKpis"></div>
     <h3 style="font-size:13px;color:var(--tx2);margin:22px 0 10px">Funil da conta — visita → compra</h3>
     <div class="funnel" id="ovFunnel"></div>
@@ -232,7 +237,8 @@ let SORT = {cr:{k:"s",dir:-1}, cty:{k:"s",dir:-1}};
 let OPEN_AS = {}, OPEN_CR = {};
 let ctyChart = null;
 let CURTAB = "geral";
-let OVP = 30;
+let OV = {s:0, e:0};   // índices na lista global de datas
+let OVMODE = "30";      // "7" | "30" | "all" | "custom"
 const AOV = 29.90;
 
 // ---------- helpers ----------
@@ -244,6 +250,12 @@ function pct1(n){ return (isNaN(n)?0:n).toFixed(1)+"%"; }
 function dec(n){ return (isNaN(n)?0:n).toFixed(2); }
 const CNAME = c => (D.ctyNames&&D.ctyNames[c]) || (window.__ALLCTY&&__ALLCTY[c]) || c;
 const CFLAG = {AU:"🇦🇺",NZ:"🇳🇿",US:"🇺🇸",GB:"🇬🇧",SE:"🇸🇪",IE:"🇮🇪",CA:"🇨🇦",DE:"🇩🇪",FR:"🇫🇷",NO:"🇳🇴",DK:"🇩🇰",FI:"🇫🇮",NL:"🇳🇱",unknown:"🏳️"};
+const MONTHS=['','jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+function isoLabel(iso){ const [y,m,d]=iso.split("-"); return `${+d}/${MONTHS[+m]}`; }
+function daysBetween(a,b){ const [ay,am,ad]=a.split("-").map(Number),[by,bm,bd]=b.split("-").map(Number);
+  return Math.round((Date.UTC(by,bm-1,bd)-Date.UTC(ay,am-1,ad))/86400000)+1; }
+// lista global de datas (todas as campanhas), ordenada
+const GDATES=(function(){ const s=new Set(); for(const k of CAMP_ORDER) for(const d of CAMPAIGNS[k].days) s.add(d); return [...s].sort(); })();
 
 function blank(){ return {s:0,i:0,l:0,k:0,ct:0,co:0,p:0,r:0,re:0}; }
 function acc(e,x){ e.s+=x.s;e.i+=x.i;e.l+=x.l;e.k+=x.k;e.ct+=x.ct;e.co+=x.co;e.p+=x.p;e.r+=x.r;e.re+=x.re; }
@@ -281,29 +293,33 @@ function ctyVerdict(m){
 }
 
 // ================= VISÃO GERAL (todas as campanhas) =================
-function globalMaxDate(){
-  let mx="";
-  for(const k of CAMP_ORDER){ const ds=CAMPAIGNS[k].days; if(ds.length && ds[ds.length-1]>mx) mx=ds[ds.length-1]; }
-  return mx;
-}
 function isoMinus(iso,days){
   const [y,m,d]=iso.split("-").map(Number);
   const dt=new Date(Date.UTC(y,m-1,d)); dt.setUTCDate(dt.getUTCDate()-(days-1));
   return dt.toISOString().slice(0,10);
 }
-function aggWindow(days){
-  const mx=globalMaxDate(); if(!mx) return blank();
-  const lo=isoMinus(mx,days), T=blank();
+function aggRange(loIso,hiIso){
+  const T=blank();
   for(const k of CAMP_ORDER){
     const C=CAMPAIGNS[k];
-    for(const x of C.cells){ const iso=C.days[x.d]; if(iso>=lo && iso<=mx) acc(T,x); }
+    for(const x of C.cells){ const iso=C.days[x.d]; if(iso>=loIso && iso<=hiIso) acc(T,x); }
   }
   return T;
 }
-function shopFor(days){ return (SHOP && (days<=7? SHOP.d7 : SHOP.d30)) || null; }
+// Shopify: só temos snapshot de 7d/30d. Casa exato nos atalhos 7/30; nos outros vira referência.
+function shopSnap(){
+  if(!SHOP) return null;
+  if(OVMODE==="7"  && SHOP.d7)  return {...SHOP.d7,  exact:true};
+  if(OVMODE==="30" && SHOP.d30) return {...SHOP.d30, exact:true};
+  const span=daysBetween(GDATES[OV.s],GDATES[OV.e]);
+  const use= span<=15 ? SHOP.d7 : SHOP.d30;
+  return use ? {...use, exact:false, ref: span<=15?"últimos 7d":"últimos 30d"} : null;
+}
 
 function renderGeral(){
-  const m=derive(aggWindow(OVP)), s=shopFor(OVP);
+  const loIso=GDATES[OV.s], hiIso=GDATES[OV.e];
+  document.getElementById('ovWin').innerHTML=`Mostrando <b>${isoLabel(loIso)} → ${isoLabel(hiIso)}</b> · ${daysBetween(loIso,hiIso)} dias · todas as campanhas`;
+  const m=derive(aggRange(loIso,hiIso)), s=shopSnap();
   const roasC=m.roas>=1?"pos":(m.roas>0?"neg":"");
   let k=`
     <div class="kpi"><div class="k">Gasto (ads)</div><div class="v">${money0(m.s)}</div><div class="s2">${num(m.p)} compras · CPA ${m.p?money0(m.cpp):"—"}</div></div>
@@ -312,10 +328,11 @@ function renderGeral(){
   if(s){
     const rc=s.refund_pct<=5?"pos":(s.refund_pct<=10?"":"neg");
     const bc=s.bump_pct>=10?"pos":"";
+    const rt=s.exact?"":` · <span style="color:var(--warn)">ref. ${s.ref}</span>`;
     k+=`
-    <div class="kpi shop"><div class="k">Faturamento real</div><div class="v">${money0(s.net)}</div><div class="s2">Shopify · ${s.orders} pedidos · AOV ${money(s.aov)}</div></div>
-    <div class="kpi shop"><div class="k">Taxa de reembolso</div><div class="v ${rc}">${pct1(s.refund_pct)}</div><div class="s2">${money(s.refunds)} devolvidos</div></div>
-    <div class="kpi shop"><div class="k">Order bump (attach)</div><div class="v ${bc}">${pct1(s.bump_pct)}</div><div class="s2">${s.bump_orders} de ${s.orders} pedidos</div></div>`;
+    <div class="kpi shop"><div class="k">Faturamento real</div><div class="v">${money0(s.net)}</div><div class="s2">Shopify · ${s.orders} pedidos · AOV ${money(s.aov)}${rt}</div></div>
+    <div class="kpi shop"><div class="k">Taxa de reembolso</div><div class="v ${rc}">${pct1(s.refund_pct)}</div><div class="s2">${money(s.refunds)} devolvidos${rt}</div></div>
+    <div class="kpi shop"><div class="k">Order bump (attach)</div><div class="v ${bc}">${pct1(s.bump_pct)}</div><div class="s2">${s.bump_orders} de ${s.orders} pedidos${rt}</div></div>`;
   } else {
     k+=`<div class="kpi shop"><div class="k">Shopify</div><div class="v">—</div><div class="s2">sem dados</div></div>`;
   }
@@ -338,8 +355,9 @@ function renderGeral(){
   });
   document.getElementById('ovFunnel').innerHTML=f;
 
-  let note=`<b>Leitura:</b> a conta gastou <b>${money0(m.s)}</b> e o Meta atribui <b>${money0(m.r)}</b> (ROAS ${dec(m.roas)}). `;
-  if(s) note+=`No mesmo período o Shopify registrou <b>${money0(s.net)}</b> de faturamento real em <b>${s.orders} pedidos</b> — reembolso baixo (${pct1(s.refund_pct)}). `;
+  let note=`<b>Leitura:</b> no intervalo escolhido a conta gastou <b>${money0(m.s)}</b> e o Meta atribui <b>${money0(m.r)}</b> (ROAS ${dec(m.roas)}). `;
+  if(s && s.exact) note+=`No mesmo período o Shopify registrou <b>${money0(s.net)}</b> de faturamento real em <b>${s.orders} pedidos</b> (reembolso ${pct1(s.refund_pct)}). `;
+  else if(s) note+=`<span style="color:var(--warn)">Os cards do Shopify (faturamento/reembolso/order bump) são a janela fixa <b>${s.ref}</b></span>, não o intervalo escolhido — viram flexíveis quando o token automático do Shopify entrar. `;
   note+=`A diferença Meta × Shopify é normal: o pixel atribui por clique/visão, o Shopify conta o dinheiro que entrou. `;
   if(s && s.bump_pct>=10) note+=`Order bump forte: <b>${pct1(s.bump_pct)}</b> dos pedidos levaram o Printable Pack.`;
   document.getElementById('ovNote').innerHTML=note;
@@ -612,9 +630,22 @@ document.getElementById('dStart').onchange=e=>{F.s=+e.target.value; if(F.s>F.e){
 document.getElementById('dEnd').onchange=e=>{F.e=+e.target.value; if(F.e<F.s){F.s=F.e;document.getElementById('dStart').value=F.s;} renderCurrent();};
 document.getElementById('ctyFilter').onchange=e=>{F.cty=e.target.value; renderCurrent();};
 document.querySelectorAll('#presets button').forEach(b=>b.onclick=()=>setPreset(b.dataset.p));
-document.querySelectorAll('#ovPresets button').forEach(b=>b.onclick=()=>{
-  OVP=+b.dataset.p; document.querySelectorAll('#ovPresets button').forEach(x=>x.classList.toggle('on',x===b)); renderGeral();
-});
+function ovFillSelects(){
+  const a=document.getElementById('ovStart'), b=document.getElementById('ovEnd');
+  const opts=GDATES.map((iso,i)=>`<option value="${i}">${isoLabel(iso)}</option>`).join('');
+  a.innerHTML=b.innerHTML=opts; a.value=OV.s; b.value=OV.e;
+}
+function ovMark(){ document.querySelectorAll('#ovPresets button').forEach(x=>x.classList.toggle('on',x.dataset.p===OVMODE)); }
+function ovSetPreset(mode){
+  OVMODE=mode; const last=GDATES.length-1;
+  if(mode==="all"){ OV.s=0; OV.e=last; }
+  else{ const n=mode==="7"?7:30, lo=isoMinus(GDATES[last],n);
+        OV.e=last; OV.s=Math.max(0, GDATES.findIndex(d=>d>=lo)); }
+  ovFillSelects(); ovMark(); renderGeral();
+}
+document.querySelectorAll('#ovPresets button').forEach(b=>b.onclick=()=>ovSetPreset(b.dataset.p));
+document.getElementById('ovStart').onchange=e=>{ OV.s=+e.target.value; if(OV.s>OV.e){OV.e=OV.s;document.getElementById('ovEnd').value=OV.e;} OVMODE="custom"; ovMark(); renderGeral(); };
+document.getElementById('ovEnd').onchange=e=>{ OV.e=+e.target.value; if(OV.e<OV.s){OV.s=OV.e;document.getElementById('ovStart').value=OV.s;} OVMODE="custom"; ovMark(); renderGeral(); };
 document.querySelectorAll('nav.tabs button').forEach(b=>b.onclick=()=>{
   CURTAB=b.dataset.tab;
   document.querySelectorAll('nav.tabs button').forEach(x=>x.classList.toggle('on',x===b));
@@ -626,7 +657,7 @@ document.querySelectorAll('nav.tabs button').forEach(b=>b.onclick=()=>{
 
 // init
 F={s:0,e:D.days.length-1,cty:"all"};
-buildCampSel(); fillDaySelects(); fillCtyFilter(); setSub(); renderGeral();
+buildCampSel(); fillDaySelects(); fillCtyFilter(); setSub(); ovSetPreset("30");
 </script>
 </body>
 </html>
