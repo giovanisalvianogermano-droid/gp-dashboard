@@ -306,20 +306,31 @@ function aggRange(loIso,hiIso){
   }
   return T;
 }
-// Shopify: só temos snapshot de 7d/30d. Casa exato nos atalhos 7/30; nos outros vira referência.
-function shopSnap(){
+// Shopify: agrega a série diária (SHOP.daily) no intervalo escolhido — dinâmico por data.
+function shopRange(loIso,hiIso){
   if(!SHOP) return null;
-  if(OVMODE==="7"  && SHOP.d7)  return {...SHOP.d7,  exact:true};
-  if(OVMODE==="30" && SHOP.d30) return {...SHOP.d30, exact:true};
+  if(SHOP.daily && SHOP.daily.length){
+    const first=SHOP.daily[0].date, last=SHOP.daily[SHOP.daily.length-1].date;
+    let o=0,g=0,n=0,rf=0,b=0,any=false;
+    for(const d of SHOP.daily){
+      if(d.date<loIso||d.date>hiIso) continue; any=true;
+      o+=d.orders||0; g+=d.gross||0; n+=d.net||0; rf+=d.refunds||0; b+=d.bump_orders||0;
+    }
+    if(!any) return null;
+    return {orders:o, gross:g, net:n, refunds:rf,
+      refund_pct: g? rf/g*100:0, bump_orders:b, bump_pct: o? b/o*100:0, aov: o? n/o:0,
+      exact:true, partial:(loIso<first||hiIso>last), cover:{first,last}};
+  }
+  // fallback: snapshot antigo 7d/30d
   const span=daysBetween(GDATES[OV.s],GDATES[OV.e]);
-  const use= span<=15 ? SHOP.d7 : SHOP.d30;
+  const use=(span<=15?SHOP.d7:SHOP.d30);
   return use ? {...use, exact:false, ref: span<=15?"últimos 7d":"últimos 30d"} : null;
 }
 
 function renderGeral(){
   const loIso=GDATES[OV.s], hiIso=GDATES[OV.e];
   document.getElementById('ovWin').innerHTML=`Mostrando <b>${isoLabel(loIso)} → ${isoLabel(hiIso)}</b> · ${daysBetween(loIso,hiIso)} dias · todas as campanhas`;
-  const m=derive(aggRange(loIso,hiIso)), s=shopSnap();
+  const m=derive(aggRange(loIso,hiIso)), s=shopRange(loIso,hiIso);
   const roasC=m.roas>=1?"pos":(m.roas>0?"neg":"");
   let k=`
     <div class="kpi"><div class="k">Gasto (ads)</div><div class="v">${money0(m.s)}</div><div class="s2">${num(m.p)} compras · CPA ${m.p?money0(m.cpp):"—"}</div></div>
@@ -328,7 +339,8 @@ function renderGeral(){
   if(s){
     const rc=s.refund_pct<=5?"pos":(s.refund_pct<=10?"":"neg");
     const bc=s.bump_pct>=10?"pos":"";
-    const rt=s.exact?"":` · <span style="color:var(--warn)">ref. ${s.ref}</span>`;
+    const rt=(s.exact===false)?` · <span style="color:var(--warn)">ref. ${s.ref}</span>`
+            :(s.partial?` · <span style="color:var(--warn)">Shopify até ${isoLabel(s.cover.last)}</span>`:"");
     k+=`
     <div class="kpi shop"><div class="k">Faturamento real</div><div class="v">${money0(s.net)}</div><div class="s2">Shopify · ${s.orders} pedidos · AOV ${money(s.aov)}${rt}</div></div>
     <div class="kpi shop"><div class="k">Taxa de reembolso</div><div class="v ${rc}">${pct1(s.refund_pct)}</div><div class="s2">${money(s.refunds)} devolvidos${rt}</div></div>
@@ -356,8 +368,9 @@ function renderGeral(){
   document.getElementById('ovFunnel').innerHTML=f;
 
   let note=`<b>Leitura:</b> no intervalo escolhido a conta gastou <b>${money0(m.s)}</b> e o Meta atribui <b>${money0(m.r)}</b> (ROAS ${dec(m.roas)}). `;
-  if(s && s.exact) note+=`No mesmo período o Shopify registrou <b>${money0(s.net)}</b> de faturamento real em <b>${s.orders} pedidos</b> (reembolso ${pct1(s.refund_pct)}). `;
-  else if(s) note+=`<span style="color:var(--warn)">Os cards do Shopify (faturamento/reembolso/order bump) são a janela fixa <b>${s.ref}</b></span>, não o intervalo escolhido — viram flexíveis quando o token automático do Shopify entrar. `;
+  if(s && s.exact && !s.partial) note+=`No mesmo período o Shopify registrou <b>${money0(s.net)}</b> de faturamento real em <b>${s.orders} pedidos</b> (reembolso ${pct1(s.refund_pct)}). `;
+  else if(s && s.exact) note+=`O Shopify cobre esse intervalo até <b>${isoLabel(s.cover.last)}</b>: <b>${money0(s.net)}</b> em <b>${s.orders} pedidos</b> (reembolso ${pct1(s.refund_pct)}). `;
+  else if(s) note+=`<span style="color:var(--warn)">Cards do Shopify na janela fixa <b>${s.ref}</b></span>. `;
   note+=`A diferença Meta × Shopify é normal: o pixel atribui por clique/visão, o Shopify conta o dinheiro que entrou. `;
   if(s && s.bump_pct>=10) note+=`Order bump forte: <b>${pct1(s.bump_pct)}</b> dos pedidos levaram o Printable Pack.`;
   document.getElementById('ovNote').innerHTML=note;
