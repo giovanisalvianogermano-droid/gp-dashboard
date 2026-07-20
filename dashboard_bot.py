@@ -1,27 +1,46 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-Robô do dashboard Gentle Parents — v2 (ad set × país × dia).
-Puxa as campanhas ATIVAS (+ REFRESH histórico) direto da Graph API do Meta e
-gera o index.html com DUAS abas: (1) Ad sets e (2) Países, ambas com filtro de
-intervalo de datas + filtro de país.
+Robô do dashboard — v3 (criativo × país × dia + retenção de vídeo + Visão Geral).
 
-Fonte de dado (tudo da API, sem CSV):
-  - MESTRE: level=adset, breakdown=country, time_increment=1  -> ad set × país × dia
-  - RETENÇÃO: level=adset (total, sem breakdown)               -> vídeo 3s→25→50→75→100
+O que mudou da v2:
+  - Nível de dado passou de ad set para **criativo (level=ad)**: agora dá pra abrir
+    cada ad set e analisar criativo por criativo, com curva de retenção de vídeo.
+  - Nova aba **Visão Geral** que consolida TODAS as campanhas + KPIs de negócio do
+    Shopify (faturamento real, taxa de reembolso, conversão do order bump).
 
-Token: variável de ambiente META_TOKEN (GitHub) OU arquivo .meta-token (local).
+Fontes de dado:
+  - META (Graph API):
+      MESTRE   -> level=ad, breakdown=country, time_increment=1  (criativo × país × dia)
+      RETENÇÃO -> level=ad (total, sem breakdown)                (vídeo 3s→25→50→75→100→thru)
+      STATUS   -> edge /ads (effective_status por criativo)
+  - SHOPIFY (opcional): shop_snapshot.json (snapshot) OU consulta ao vivo se
+      SHOPIFY_TOKEN + SHOPIFY_STORE estiverem no ambiente. Nunca quebra o build.
+
+Segredos (nunca no código / nunca no repo público):
+  META_TOKEN + META_ACCOUNT_ID  -> env (GitHub Secrets) ou arquivos .meta-token / .meta-account
 """
 import os, re, json, sys, urllib.request, urllib.parse, datetime
 from collections import defaultdict
 
-# ---------------- CONFIG ----------------
-ACT   = "act_1082370898831787"
-VER   = "v21.0"
-HERE  = os.path.dirname(os.path.abspath(__file__))
+VER      = "v21.0"
+HERE     = os.path.dirname(os.path.abspath(__file__))
 TEMPLATE = os.environ.get("DASH_TEMPLATE", os.path.join(HERE, "template.html"))
 OUT      = os.environ.get("DASH_OUT",      os.path.join(HERE, "index.html"))
-AOV      = 29.90  # ticket médio (break-even ROAS 1.0)
+SHOPSNAP = os.path.join(HERE, "shop_snapshot.json")
+AOV      = 29.90  # ticket médio (break-even ROAS 1.0; produto digital, COGS ~0)
+
+# ---------------- segredos ----------------
+def _secret(env, fname, label):
+    v = os.environ.get(env, "").strip()
+    if v: return v
+    for p in (os.path.join(os.getcwd(), fname), os.path.join(HERE, fname)):
+        if os.path.exists(p): return open(p).read().strip()
+    sys.exit(f"ERRO: {label} não encontrado (env {env} ou arquivo {fname}).")
+
+TOKEN = _secret("META_TOKEN", ".meta-token", "token Meta")
+_acc  = _secret("META_ACCOUNT_ID", ".meta-account", "id da conta Meta")
+ACT   = _acc if _acc.startswith("act_") else "act_" + _acc
 
 KNOWN = {
  "120250910174530758": ("cbo",     "Prospecção · CBO Broad"),
@@ -31,20 +50,9 @@ KNOWN = {
 ALWAYS_INCLUDE = ["120250339753890758"]   # REFRESH — última desativada
 MAX_CAMPS = 8
 
-def get_token():
-    t = os.environ.get("META_TOKEN")
-    if t: return t.strip()
-    for p in (os.path.join(os.getcwd(), ".meta-token"),
-              "/Users/macbook/WebstormProjects/gentleparents-company/.meta-token"):
-        if os.path.exists(p):
-            return open(p).read().strip()
-    sys.exit("ERRO: token não encontrado (env META_TOKEN ou arquivo .meta-token).")
-
-TOKEN = get_token()
-
 # ---------------- API ----------------
 def _get(url):
-    with urllib.request.urlopen(url, timeout=120) as r:
+    with urllib.request.urlopen(url, timeout=180) as r:
         return json.loads(r.read())
 
 def api_insights(params):
@@ -59,7 +67,7 @@ def api_insights(params):
     return out
 
 def api_edge(edge, params):
-    p = dict(params); p["access_token"] = TOKEN; p["limit"] = "200"
+    p = dict(params); p["access_token"] = TOKEN; p["limit"] = "300"
     url = f"https://graph.facebook.com/{VER}/{ACT}/{edge}?" + urllib.parse.urlencode(p)
     out = []
     while url:
@@ -77,14 +85,18 @@ def av(lst, keys):
     return 0.0
 
 def vv(field): return av(field, ["video_view"])
+def v1(field):
+    if not field: return 0.0
+    try: return float(field[0]["value"])
+    except (KeyError, IndexError, ValueError): return 0.0
 
 # ---------------- descoberta de campanhas ----------------
 def discover_campaigns():
     metas = api_edge("campaigns", {"fields": "id,name,effective_status"})
     status = {c["id"]: (c.get("name",""), c.get("effective_status","")) for c in metas}
-    spend_rows = api_insights({"level": "campaign", "date_preset": "maximum",
-                               "fields": "campaign_id,campaign_name,spend"})
-    spend = {r["campaign_id"]: float(r.get("spend", 0) or 0) for r in spend_rows}
+    spend_rows = api_insights({"level":"campaign","date_preset":"maximum",
+                               "fields":"campaign_id,campaign_name,spend"})
+    spend = {r["campaign_id"]: float(r.get("spend",0) or 0) for r in spend_rows}
     active, paused_extra = [], []
     for cid, (name, st) in status.items():
         if st == "ACTIVE" and spend.get(cid, 0) > 0:
@@ -106,19 +118,20 @@ def discover_campaigns():
             label = re.sub(r"\s+", " ", status[cid][0]).strip()[:34] or key
         if st != "ACTIVE" and "hist" not in label.lower() and "pausad" not in label.lower():
             label += " · pausada"
-        camps.append({"id": cid, "key": key, "label": label,
-                      "name": status[cid][0], "active": st == "ACTIVE"})
+        camps.append({"id":cid,"key":key,"label":label,
+                      "name":status[cid][0],"active":st=="ACTIVE"})
     return camps
 
 # ---------------- formatação ----------------
 MONTHS = ['','jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez']
 CTY_NAMES = {"AU":"Austrália","NZ":"Nova Zelândia","US":"Estados Unidos","GB":"Reino Unido",
              "SE":"Suécia","IE":"Irlanda","CA":"Canadá","DE":"Alemanha","FR":"França",
-             "unknown":"Desconhecido"}
+             "NO":"Noruega","DK":"Dinamarca","FI":"Finlândia","NL":"Holanda","unknown":"Desconhecido"}
 def short_name(name):
     s = re.sub(r"\s+"," ",(name or "").strip())
-    s = re.sub(r"^Ad[_ ]","",s)
-    return s.strip()
+    s = re.sub(r"^Ad[_ ]","",s)          # tira prefixo "Ad_" dos criativos
+    s = re.sub(r"^AS\d+[_ ]","",s)        # tira prefixo "AS14_" dos ad sets
+    return s.strip() or (name or "").strip()
 
 # ---------------- build de 1 campanha ----------------
 def build_campaign(camp):
@@ -126,22 +139,33 @@ def build_campaign(camp):
     cstatus = "Ativo" if camp.get("active", True) else "Pausado"
     filt = json.dumps([{"field":"campaign.id","operator":"IN","value":[cid]}])
 
-    # ---- MESTRE: ad set × país × dia ----
-    MFIELDS = ("adset_id,adset_name,spend,impressions,inline_link_clicks,clicks,reach,"
+    # status por criativo (ativo/pausado individual)
+    adstat = {}
+    try:
+        for r in api_edge("ads", {"fields":"id,effective_status","filtering":filt}):
+            adstat[r["id"]] = r.get("effective_status","")
+    except Exception:
+        pass
+
+    # ---- MESTRE: criativo × país × dia ----
+    MFIELDS = ("ad_id,ad_name,adset_id,adset_name,spend,impressions,inline_link_clicks,clicks,reach,"
                "actions,action_values")
-    rows = api_insights({"level":"adset","breakdowns":"country","time_increment":"1",
+    rows = api_insights({"level":"ad","breakdowns":"country","time_increment":"1",
                          "date_preset":"maximum","filtering":filt,"fields":MFIELDS})
 
-    adset_meta = {}          # id -> name
+    ad_meta   = {}   # ad_id -> {name, adset_id}
+    adset_name= {}   # adset_id -> name
     days_set, cty_spend = set(), defaultdict(float)
     parsed = []
     for r in rows:
-        aid = r.get("adset_id"); an = short_name(r.get("adset_name","(sem nome)"))
-        adset_meta[aid] = an
+        adid = r.get("ad_id"); asid = r.get("adset_id")
+        ad_meta[adid]   = {"name":short_name(r.get("ad_name","(sem nome)")), "asid":asid}
+        adset_name[asid]= short_name(r.get("adset_name","(sem nome)"))
         c = r.get("country","unknown"); d = r.get("date_start")
+        if not d: continue
         acts = r.get("actions") or []; avals = r.get("action_values") or []
         cell = dict(
-            aid=aid, c=c, d=d,
+            adid=adid, c=c, d=d,
             s=round(float(r.get("spend",0) or 0),2),
             i=int(round(float(r.get("impressions",0) or 0))),
             l=int(round(float(r.get("inline_link_clicks",0) or 0))),
@@ -160,47 +184,55 @@ def build_campaign(camp):
     for d in days:
         y,mo,dd=d.split("-"); dlabels.append(f"{int(dd)}/{MONTHS[int(mo)]}")
     day_idx = {d:i for i,d in enumerate(days)}
-    # países ordenados por gasto (unknown por último)
     countries = sorted([c for c in cty_spend if c!="unknown"], key=lambda c:-cty_spend[c])
     if "unknown" in cty_spend: countries.append("unknown")
 
-    # totais por ad set (p/ ordenar + status de comprador)
-    tot = defaultdict(lambda: dict(s=0,p=0))
+    # totais por criativo (p/ ordenar) e por ad set
+    tot_ad = defaultdict(lambda: dict(s=0,p=0))
     for c in parsed:
-        tot[c["aid"]]["s"]+=c["s"]; tot[c["aid"]]["p"]+=c["p"]
-    adset_ids = list(adset_meta.keys())
-    # só ad sets com entrega; compradores primeiro, depois por gasto
-    adset_ids = [a for a in adset_ids if tot[a]["s"]>0]
-    adset_ids.sort(key=lambda a:(-(tot[a]["p"]>0), -tot[a]["p"]*1000 - tot[a]["s"]))
-    aidx = {a:i for i,a in enumerate(adset_ids)}
+        tot_ad[c["adid"]]["s"]+=c["s"]; tot_ad[c["adid"]]["p"]+=c["p"]
+    ad_ids = [a for a in ad_meta if tot_ad[a]["s"]>0]
+    # compradores primeiro, depois por gasto
+    ad_ids.sort(key=lambda a:(-(tot_ad[a]["p"]>0), -(tot_ad[a]["p"]*100000 + tot_ad[a]["s"])))
+    aidx = {a:i for i,a in enumerate(ad_ids)}
 
-    # ---- RETENÇÃO: total por ad set (sem breakdown) ----
-    RFIELDS = ("adset_id,impressions,actions,video_p25_watched_actions,video_p50_watched_actions,"
+    # ad sets com entrega, na ordem dos criativos
+    as_order = []
+    for a in ad_ids:
+        asid = ad_meta[a]["asid"]
+        if asid not in as_order: as_order.append(asid)
+    asidx = {a:i for i,a in enumerate(as_order)}
+
+    # ---- RETENÇÃO: total por criativo (sem breakdown) ----
+    RFIELDS = ("ad_id,impressions,actions,video_p25_watched_actions,video_p50_watched_actions,"
                "video_p75_watched_actions,video_p100_watched_actions,video_thruplay_watched_actions")
-    rret = api_insights({"level":"adset","date_preset":"maximum","filtering":filt,"fields":RFIELDS})
     ret = {}
-    for r in rret:
-        aid=r.get("adset_id")
-        ret[aid]=dict(
+    for r in api_insights({"level":"ad","date_preset":"maximum","filtering":filt,"fields":RFIELDS}):
+        adid=r.get("ad_id")
+        ret[adid]=dict(
             impr=int(round(float(r.get("impressions",0) or 0))),
             s3=int(round(av(r.get("actions"),["video_view"]))),
-            p25=int(round(vv(r.get("video_p25_watched_actions")))),
-            p50=int(round(vv(r.get("video_p50_watched_actions")))),
-            p75=int(round(vv(r.get("video_p75_watched_actions")))),
-            p100=int(round(vv(r.get("video_p100_watched_actions")))),
-            thru=int(round(vv(r.get("video_thruplay_watched_actions")))),
+            p25=int(round(v1(r.get("video_p25_watched_actions")))),
+            p50=int(round(v1(r.get("video_p50_watched_actions")))),
+            p75=int(round(v1(r.get("video_p75_watched_actions")))),
+            p100=int(round(v1(r.get("video_p100_watched_actions")))),
+            thru=int(round(v1(r.get("video_thruplay_watched_actions")))),
         )
 
-    adsets = []
-    for a in adset_ids:
-        adsets.append({"id":a,"name":adset_meta[a],"status":cstatus,
-                       "buyer":tot[a]["p"]>0,"ret":ret.get(a,{})})
+    def stat(adid):
+        st = adstat.get(adid,"")
+        if st == "ACTIVE": return "Ativo"
+        if st: return "Pausado"
+        return cstatus
 
-    # células compactas (só as com ad set válido)
+    adsets = [{"id":a,"name":adset_name.get(a,"(sem nome)"),"status":cstatus} for a in as_order]
+    creatives = [{"ai":asidx[ad_meta[a]["asid"]],"id":a,"name":ad_meta[a]["name"],
+                  "status":stat(a),"ret":ret.get(a,{})} for a in ad_ids]
+
     cells = []
     for c in parsed:
-        if c["aid"] not in aidx: continue
-        cells.append({"a":aidx[c["aid"]],"d":day_idx[c["d"]],"c":c["c"],
+        if c["adid"] not in aidx: continue
+        cells.append({"a":aidx[c["adid"]],"d":day_idx[c["d"]],"c":c["c"],
             "s":c["s"],"i":c["i"],"l":c["l"],"k":c["k"],"ct":c["ct"],
             "co":c["co"],"p":c["p"],"r":c["r"],"re":c["re"]})
 
@@ -214,7 +246,27 @@ def build_campaign(camp):
           "generated":f"{gen.day} {MONTHS[gen.month]} {gen.year}","aov":AOV}
     return {"meta":meta,"days":days,"dlabels":dlabels,"countries":countries,
             "ctyNames":{c:CTY_NAMES.get(c,c) for c in countries},
-            "adsets":adsets,"cells":cells}
+            "adsets":adsets,"creatives":creatives,"cells":cells}
+
+# ---------------- Shopify (snapshot ou ao vivo) ----------------
+def load_shop():
+    snap = {}
+    if os.path.exists(SHOPSNAP):
+        try: snap = json.load(open(SHOPSNAP, encoding="utf-8"))
+        except Exception: snap = {}
+    # ao vivo é opcional; nunca pode quebrar o build
+    if os.environ.get("SHOPIFY_TOKEN") and os.environ.get("SHOPIFY_STORE"):
+        try:
+            live = fetch_shopify_live()
+            if live: snap = {**snap, **live, "source":"Shopify (Admin API) ao vivo"}
+        except Exception as e:
+            print("Shopify ao vivo falhou, usando snapshot:", e)
+    return snap
+
+def fetch_shopify_live():
+    """Consulta ShopifyQL via Admin GraphQL. Só roda se SHOPIFY_TOKEN+SHOPIFY_STORE existirem.
+    Retorna dict no mesmo formato do snapshot (d7/d30). TODO: validar quando o token entrar."""
+    return None  # placeholder seguro até o SHOPIFY_TOKEN ser configurado
 
 # ---------------- montar tudo ----------------
 def main():
@@ -225,12 +277,17 @@ def main():
     DATA_OBJ={}
     for c in camps:
         d=build_campaign(c); DATA_OBJ[c["key"]]=d
-        print(f"== {c['key']}: {len(d['adsets'])} ad sets, {len(d['countries'])} países, "
-              f"{len(d['days'])} dias, {len(d['cells'])} células")
+        print(f"== {c['key']}: {len(d['adsets'])} ad sets, {len(d['creatives'])} criativos, "
+              f"{len(d['countries'])} países, {len(d['days'])} dias, {len(d['cells'])} células")
+
+    SHOP = load_shop()
+    gen=datetime.date.today()
+    SHOP.setdefault("generated", f"{gen.day} {MONTHS[gen.month]} {gen.year}")
 
     html=open(TEMPLATE,encoding="utf-8").read()
     inject=("const CAMPAIGNS = "+json.dumps(DATA_OBJ,ensure_ascii=False)+";\n"
-            "const CAMP_ORDER = "+json.dumps(CAMP_ORDER)+";")
+            "const CAMP_ORDER = "+json.dumps(CAMP_ORDER)+";\n"
+            "const SHOP = "+json.dumps(SHOP,ensure_ascii=False)+";")
     marker="/*__DATA__*/"
     assert marker in html, "marcador /*__DATA__*/ não encontrado no template"
     html=html.replace(marker, inject)

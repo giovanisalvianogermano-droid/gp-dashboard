@@ -26,6 +26,9 @@ jobs:
       - name: Gerar dashboard a partir da API do Meta
         env:
           META_TOKEN: ${{ secrets.META_TOKEN }}
+          META_ACCOUNT_ID: ${{ secrets.META_ACCOUNT_ID }}
+          SHOPIFY_TOKEN: ${{ secrets.SHOPIFY_TOKEN }}
+          SHOPIFY_STORE: ${{ secrets.SHOPIFY_STORE }}
           DASH_TEMPLATE: template.html
           DASH_OUT: _site/index.html
         run: |

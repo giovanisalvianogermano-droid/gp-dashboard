@@ -1,0 +1,8 @@
+{
+  "currency": "AUD",
+  "updated": "19 jul 2026",
+  "source": "Shopify (ShopifyQL) — snapshot; vira automático quando o SHOPIFY_TOKEN entrar no robô",
+  "bump_product": "The Complete Printable Pack",
+  "d7":  {"window": "13–19 jul", "orders": 35,  "gross": 1375.43, "net": 1332.61, "refunds": 42.82,  "refund_pct": 3.11, "aov": 39.30, "bump_orders": 5, "bump_pct": 14.29},
+  "d30": {"window": "20 jun–19 jul", "orders": 105, "gross": 3150.14, "net": 2881.32, "refunds": 100.62, "refund_pct": 3.19, "aov": 28.49, "bump_orders": 7, "bump_pct": 6.67}
+}
