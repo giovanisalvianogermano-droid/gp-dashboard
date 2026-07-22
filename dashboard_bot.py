@@ -169,6 +169,7 @@ def build_campaign(camp):
             s=round(float(r.get("spend",0) or 0),2),
             i=int(round(float(r.get("impressions",0) or 0))),
             l=int(round(float(r.get("inline_link_clicks",0) or 0))),
+            lp=int(round(av(acts,["landing_page_view","omni_landing_page_view"]))),
             k=int(round(float(r.get("clicks",0) or 0))),
             ct=int(round(av(acts,["omni_add_to_cart","add_to_cart"]))),
             co=int(round(av(acts,["omni_initiated_checkout","initiate_checkout"]))),
@@ -233,7 +234,7 @@ def build_campaign(camp):
     for c in parsed:
         if c["adid"] not in aidx: continue
         cells.append({"a":aidx[c["adid"]],"d":day_idx[c["d"]],"c":c["c"],
-            "s":c["s"],"i":c["i"],"l":c["l"],"k":c["k"],"ct":c["ct"],
+            "s":c["s"],"i":c["i"],"l":c["l"],"lp":c["lp"],"k":c["k"],"ct":c["ct"],
             "co":c["co"],"p":c["p"],"r":c["r"],"re":c["re"]})
 
     if days:

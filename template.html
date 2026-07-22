@@ -188,7 +188,7 @@
     </div>
     <p class="winlabel" id="ovWin"></p>
     <div class="kpis" id="ovKpis"></div>
-    <h3 style="font-size:13px;color:var(--tx2);margin:22px 0 10px">Funil da conta — visita → compra</h3>
+    <h3 style="font-size:13px;color:var(--tx2);margin:22px 0 10px">Funil da conta — alcance → compra</h3>
     <div class="funnel" id="ovFunnel"></div>
     <div class="note" id="ovNote"></div>
   </section>
@@ -257,11 +257,14 @@ function daysBetween(a,b){ const [ay,am,ad]=a.split("-").map(Number),[by,bm,bd]=
 // lista global de datas (todas as campanhas), ordenada
 const GDATES=(function(){ const s=new Set(); for(const k of CAMP_ORDER) for(const d of CAMPAIGNS[k].days) s.add(d); return [...s].sort(); })();
 
-function blank(){ return {s:0,i:0,l:0,k:0,ct:0,co:0,p:0,r:0,re:0}; }
-function acc(e,x){ e.s+=x.s;e.i+=x.i;e.l+=x.l;e.k+=x.k;e.ct+=x.ct;e.co+=x.co;e.p+=x.p;e.r+=x.r;e.re+=x.re; }
+function blank(){ return {s:0,i:0,l:0,lp:0,k:0,ct:0,co:0,p:0,r:0,re:0}; }
+function acc(e,x){ e.s+=x.s;e.i+=x.i;e.l+=x.l;e.lp+=(x.lp||0);e.k+=x.k;e.ct+=x.ct;e.co+=x.co;e.p+=x.p;e.r+=x.r;e.re+=x.re; }
 function derive(e){
   return {...e,
     cpm: e.i? e.s/e.i*1000 : 0, ctr: e.i? e.l/e.i*100 : 0, cpc: e.l? e.s/e.l : 0,
+    // métricas de página: alcance como base, page view (landing page view) como "clique útil"
+    pvr: e.re? e.lp/e.re*100 : 0,        // alcance → page view
+    cppv: e.lp? e.s/e.lp : Infinity,     // custo por page view
     cpatc: e.ct? e.s/e.ct : Infinity, cpp: e.p? e.s/e.p : Infinity,
     roas: e.s? e.r/e.s : 0, freq: e.re? e.i/e.re : 0 };
 }
@@ -274,7 +277,8 @@ function sClass(metric,v){
 }
 // cor de taxa do funil, por etapa (thresholds honestos por passo)
 function stepCls(kind,r){
-  const T={ctr:[.8,1.5],cart:[3,8],ck:[30,50],buy:[15,30],r2c:[.8,1.5],l2ck:[2,5]}[kind]||[15,40];
+  const T={ctr:[.8,1.5],cart:[3,8],ck:[30,50],buy:[15,30],r2c:[.8,1.5],l2ck:[2,5],
+           r2pv:[1,2],pv2cart:[5,12],pv2ck:[3,7]}[kind]||[15,40];
   return r>=T[1]?"g":(r>=T[0]?"w":"b");
 }
 function adVerdict(m){
@@ -352,9 +356,9 @@ function renderGeral(){
 
   // funil
   const steps=[
-    {l:"Impressões", v:m.i, x:""},
-    {l:"Cliques no link", v:m.l, kind:"ctr", r:m.i?m.l/m.i*100:0, rn:"CTR"},
-    {l:"Carrinho", v:m.ct, kind:"cart", r:m.l?m.ct/m.l*100:0, rn:"clique→ATC"},
+    {l:"Alcance", v:m.re, x:""},
+    {l:"Page views", v:m.lp, kind:"r2pv", r:m.re?m.lp/m.re*100:0, rn:"alcance→page view"},
+    {l:"Carrinho", v:m.ct, kind:"pv2cart", r:m.lp?m.ct/m.lp*100:0, rn:"page view→ATC"},
     {l:"Checkout", v:m.co, kind:"ck", r:m.ct?m.co/m.ct*100:0, rn:"ATC→checkout"},
     {l:"Compra", v:m.p, kind:"buy", r:m.co?m.p/m.co*100:0, rn:"checkout→compra"},
   ];
@@ -372,6 +376,7 @@ function renderGeral(){
   else if(s && s.exact) note+=`O Shopify cobre esse intervalo até <b>${isoLabel(s.cover.last)}</b>: <b>${money0(s.net)}</b> em <b>${s.orders} pedidos</b> (reembolso ${pct1(s.refund_pct)}). `;
   else if(s) note+=`<span style="color:var(--warn)">Cards do Shopify na janela fixa <b>${s.ref}</b></span>. `;
   note+=`A diferença Meta × Shopify é normal: o pixel atribui por clique/visão, o Shopify conta o dinheiro que entrou. `;
+  note+=`<br><span style="font-size:12px;color:var(--mut)">O funil usa <b>alcance</b> (pessoas, não impressões) e <b>page view</b> (quem realmente carregou a página, não só clicou). Alcance somado por dia/país é aproximado — a mesma pessoa pode contar mais de uma vez.</span> `;
   if(s && s.bump_pct>=10) note+=`Order bump forte: <b>${pct1(s.bump_pct)}</b> dos pedidos levaram o Printable Pack.`;
   document.getElementById('ovNote').innerHTML=note;
 }
@@ -399,13 +404,14 @@ function crKpiRow(m){
 }
 const CRCOLS=[
   {k:"name",t:"Ad set / criativo"},{k:"verdict",t:"Veredito"},
-  {k:"s",t:"Gasto"},{k:"i",t:"Impr."},{k:"cpm",t:"CPM"},{k:"ctr",t:"CTR"},
-  {k:"l",t:"Cliq."},{k:"ct",t:"ATC"},{k:"cpatc",t:"Custo/ATC"},
+  {k:"s",t:"Gasto"},{k:"re",t:"Alcance"},{k:"cpm",t:"CPM"},{k:"pvr",t:"PV/alcance"},
+  {k:"lp",t:"Page views"},{k:"cppv",t:"Custo/PV"},{k:"ct",t:"ATC"},{k:"cpatc",t:"Custo/ATC"},
   {k:"co",t:"Checkout"},{k:"p",t:"Compras"},{k:"cpp",t:"Custo/compra"},{k:"r",t:"Receita"},{k:"roas",t:"ROAS"}
 ];
 function metricCells(r){
-  return `<td>${money0(r.s)}</td><td class="dim">${num(r.i)}</td><td>${money(r.cpm)}</td>
-    <td>${pct(r.ctr)}</td><td class="dim">${num(r.l)}</td><td>${num(r.ct)}</td><td>${r.ct?money(r.cpatc):"—"}</td>
+  return `<td>${money0(r.s)}</td><td class="dim">${num(r.re)}</td><td>${money(r.cpm)}</td>
+    <td>${pct(r.pvr)}</td><td class="dim">${num(r.lp)}</td><td>${r.lp?money(r.cppv):"—"}</td>
+    <td>${num(r.ct)}</td><td>${r.ct?money(r.cpatc):"—"}</td>
     <td class="dim">${num(r.co)}</td><td>${num(r.p)}</td><td>${r.p?money0(r.cpp):"—"}</td>
     <td>${money0(r.r)}</td><td class="${roasCls(r.roas)}">${dec(r.roas)}</td>`;
 }
@@ -472,8 +478,8 @@ function renderCriativos(){
 function adsetFunnel(as, meta){
   const stages=[
     {l:"Alcance", v:as.re},
-    {l:"Cliques", v:as.l,  kind:"r2c",  r: as.re? as.l/as.re*100:0},
-    {l:"Checkout", v:as.co, kind:"l2ck", r: as.l? as.co/as.l*100:0},
+    {l:"Page views", v:as.lp, kind:"r2pv", r: as.re? as.lp/as.re*100:0},
+    {l:"Checkout", v:as.co, kind:"pv2ck", r: as.lp? as.co/as.lp*100:0},
     {l:"Venda", v:as.p,   kind:"buy",  r: as.co? as.p/as.co*100:0},
   ];
   const maxV=Math.max(...stages.map(s=>s.v),1);
@@ -486,8 +492,8 @@ function adsetFunnel(as, meta){
   });
   bars+=`</div>`;
   const chips=[
-    ["Alcance → clique", as.re? as.l/as.re*100:0, "r2c"],
-    ["Clique → checkout", as.l? as.co/as.l*100:0, "l2ck"],
+    ["Alcance → page view", as.re? as.lp/as.re*100:0, "r2pv"],
+    ["Page view → checkout", as.lp? as.co/as.lp*100:0, "pv2ck"],
     ["Checkout → venda", as.co? as.p/as.co*100:0, "buy"],
   ];
   const chipH=`<div class="mgrid" style="grid-template-columns:repeat(3,1fr);margin-top:10px">`+
@@ -500,14 +506,14 @@ function creativeDetail(cr, meta){
   const R=meta.ret||{};
   const hook = R.impr? R.s3/R.impr*100 : 0;
   const retB = R.s3? R.p75/R.s3*100 : 0;
-  const cc = cr.l? cr.co/cr.l*100 : 0;
+  const cc = cr.lp? cr.co/cr.lp*100 : 0;
   const cs = cr.co? cr.p/cr.co*100 : 0;
   const perP75 = R.p75? cr.p/R.p75*100 : 0;
   // funil anúncio
   const fun=[
-    {l:"Impr.", v:cr.i},
-    {l:"Cliques", v:cr.l, kind:"ctr", r:cr.i?cr.l/cr.i*100:0},
-    {l:"Carrinho", v:cr.ct, kind:"cart", r:cr.l?cr.ct/cr.l*100:0},
+    {l:"Alcance", v:cr.re},
+    {l:"Page views", v:cr.lp, kind:"r2pv", r:cr.re?cr.lp/cr.re*100:0},
+    {l:"Carrinho", v:cr.ct, kind:"pv2cart", r:cr.lp?cr.ct/cr.lp*100:0},
     {l:"Checkout", v:cr.co, kind:"ck", r:cr.ct?cr.co/cr.ct*100:0},
     {l:"Compra", v:cr.p, kind:"buy", r:cr.co?cr.p/cr.co*100:0},
   ];
@@ -533,14 +539,15 @@ function creativeDetail(cr, meta){
   }
   const mg=[
     ["Gasto",money0(cr.s),""],["ROAS",dec(cr.roas),""],["CPA",cr.p?money0(cr.cpp):"—",""],
-    ["CPM",money(cr.cpm),""],["CTR link",pct(cr.ctr),""],
+    ["CPM",money(cr.cpm),""],["PV/alcance",pct(cr.pvr),stepCls("r2pv",cr.pvr)],
+    ["Custo/PV",cr.lp?money(cr.cppv):"—",""],
     ["Hook 3s",pct1(hook),sClass("hook",hook)],["Ret. 75%",pct1(retB),sClass("ret",retB)],
-    ["Clq→Checkout",pct1(cc),sClass("cc",cc)],["Checkout→Venda",pct1(cs),sClass("cs",cs)],
+    ["PV→Checkout",pct1(cc),sClass("cc",cc)],["Checkout→Venda",pct1(cs),sClass("cs",cs)],
     ["Compras/75%",pct1(perP75),""],
   ];
   const [vt]=adVerdict(cr);
-  let reason=`<b>${meta.name}</b> — ${cr.p>0?`${cr.p} venda${cr.p!==1?'s':''} em ${num(cr.i)} impressões, gasto ${money0(cr.s)}. Custo/venda ${money0(cr.cpp)} (AOV ${money(AOV)}). ROAS ${dec(cr.roas)}.`:`${money0(cr.s)} gastos, ${num(cr.i)} impressões, ainda sem venda no filtro.`} `;
-  reason+=`Hook ${pct1(hook)} · retenção 75% ${pct1(retB)} · checkout→venda ${pct1(cs)}. Veredito: <b>${vt}</b>.`;
+  let reason=`<b>${meta.name}</b> — ${cr.p>0?`${cr.p} venda${cr.p!==1?'s':''} com ${num(cr.re)} de alcance e ${num(cr.lp)} page views, gasto ${money0(cr.s)}. Custo/venda ${money0(cr.cpp)} (AOV ${money(AOV)}). ROAS ${dec(cr.roas)}.`:`${money0(cr.s)} gastos, ${num(cr.re)} de alcance e ${num(cr.lp)} page views, ainda sem venda no filtro.`} `;
+  reason+=`Hook ${pct1(hook)} · retenção 75% ${pct1(retB)} · page view→checkout ${pct1(cc)} · checkout→venda ${pct1(cs)}. Veredito: <b>${vt}</b>.`;
   return `<div class="cdet">
     <div><h4>Funil do criativo</h4>${funH}</div>
     <div><h4>Retenção de vídeo</h4>${retH}</div>
@@ -554,7 +561,8 @@ function creativeDetail(cr, meta){
 // ================= PAÍSES =================
 const CTYCOLS=[
   {k:"name",t:"País"},{k:"verdict",t:"Veredito"},
-  {k:"s",t:"Gasto"},{k:"i",t:"Impr."},{k:"cpm",t:"CPM"},{k:"cpc",t:"CPC"},{k:"ctr",t:"CTR"},
+  {k:"s",t:"Gasto"},{k:"re",t:"Alcance"},{k:"cpm",t:"CPM"},{k:"lp",t:"Page views"},
+  {k:"cppv",t:"Custo/PV"},{k:"pvr",t:"PV/alcance"},
   {k:"freq",t:"Freq."},{k:"ct",t:"ATC"},{k:"cpatc",t:"Custo/ATC"},
   {k:"p",t:"Compras"},{k:"cpp",t:"Custo/compra"},{k:"r",t:"Receita"},{k:"roas",t:"ROAS"}
 ];
@@ -577,8 +585,9 @@ function renderPaises(){
     const [vt,vc]=ctyVerdict(r);
     h+=`<tr><td><span class="name flag">${CFLAG[r.code]||"🏳️"} ${CNAME(r.code)}</span></td>
       <td style="text-align:left"><span class="badge ${vc}">${vt}</span></td>
-      <td>${money0(r.s)}</td><td class="dim">${num(r.i)}</td><td>${money(r.cpm)}</td>
-      <td>${r.l?money(r.cpc):"—"}</td><td>${pct(r.ctr)}</td><td class="dim">${dec(r.freq)}</td>
+      <td>${money0(r.s)}</td><td class="dim">${num(r.re)}</td><td>${money(r.cpm)}</td>
+      <td class="dim">${num(r.lp)}</td><td>${r.lp?money(r.cppv):"—"}</td>
+      <td>${pct(r.pvr)}</td><td class="dim">${dec(r.freq)}</td>
       <td>${num(r.ct)}</td><td>${r.ct?money(r.cpatc):"—"}</td>
       <td>${num(r.p)}</td><td>${r.p?money0(r.cpp):"—"}</td><td>${money0(r.r)}</td>
       <td class="${roasCls(r.roas)}">${dec(r.roas)}</td></tr>`;
