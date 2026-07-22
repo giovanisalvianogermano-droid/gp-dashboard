@@ -259,15 +259,65 @@ def load_shop():
     if os.environ.get("SHOPIFY_TOKEN") and os.environ.get("SHOPIFY_STORE"):
         try:
             live = fetch_shopify_live()
-            if live: snap = {**snap, **live, "source":"Shopify (Admin API) ao vivo"}
+            if live:
+                snap["daily"]  = merge_daily(snap.get("daily", []), live)
+                snap["source"] = "Shopify (Admin API) ao vivo"
+                snap["updated"] = f"{datetime.date.today().day} {MONTHS[datetime.date.today().month]} {datetime.date.today().year}"
+                print(f"Shopify ao vivo OK: {len(live)} dias puxados, série com {len(snap['daily'])} dias")
         except Exception as e:
             print("Shopify ao vivo falhou, usando snapshot:", e)
     return snap
 
-def fetch_shopify_live():
-    """Consulta ShopifyQL via Admin GraphQL. Só roda se SHOPIFY_TOKEN+SHOPIFY_STORE existirem.
-    Retorna dict no mesmo formato do snapshot (d7/d30). TODO: validar quando o token entrar."""
-    return None  # placeholder seguro até o SHOPIFY_TOKEN ser configurado
+def merge_daily(old, new):
+    """Une a série do snapshot com a série ao vivo. O dia ao vivo SEMPRE ganha
+    (reembolso pode aparecer dias depois da venda). Resultado ordenado por data."""
+    by_date = {d["date"]: d for d in (old or [])}
+    for d in new: by_date[d["date"]] = d
+    return [by_date[k] for k in sorted(by_date)]
+
+SHOPQL_SALES = ("FROM sales SHOW orders, gross_sales, net_sales, returns "
+                "TIMESERIES day SINCE {since} UNTIL today")
+SHOPQL_PROD  = ("FROM sales SHOW orders GROUP BY product_title "
+                "TIMESERIES day SINCE {since} UNTIL today")
+
+def _shopify_ql(store, token, query):
+    body = json.dumps({
+        "query": "query($q:String!){ shopifyqlQuery(query:$q){ __typename "
+                 "... on TableResponse { tableData { rowData columns { name } } } } }",
+        "variables": {"q": query},
+    }).encode()
+    req = urllib.request.Request(
+        f"https://{store}/admin/api/2025-01/graphql.json", data=body,
+        headers={"Content-Type": "application/json", "X-Shopify-Access-Token": token})
+    with urllib.request.urlopen(req, timeout=120) as r:
+        resp = json.loads(r.read())
+    if resp.get("errors"): raise RuntimeError(resp["errors"])
+    td = (resp.get("data") or {}).get("shopifyqlQuery") or {}
+    return (td.get("tableData") or {}).get("rowData") or []
+
+def fetch_shopify_live(days_back=120):
+    """Puxa a série DIÁRIA de vendas + pedidos com order bump direto da Admin API.
+    Só roda com SHOPIFY_TOKEN + SHOPIFY_STORE. Devolve [{date,orders,gross,net,refunds,bump_orders}]."""
+    store = os.environ["SHOPIFY_STORE"].replace("https://", "").strip("/")
+    token = os.environ["SHOPIFY_TOKEN"]
+    bump  = (json.load(open(SHOPSNAP, encoding="utf-8")).get("bump_product")
+             if os.path.exists(SHOPSNAP) else None) or "The Complete Printable Pack"
+    since = (datetime.date.today() - datetime.timedelta(days=days_back)).isoformat()
+
+    def f(x):
+        try: return abs(float(x))
+        except (TypeError, ValueError): return 0.0
+
+    daily = {}
+    for row in _shopify_ql(store, token, SHOPQL_SALES.format(since=since)):
+        d = str(row[0])[:10]
+        daily[d] = {"date": d, "orders": int(f(row[1])), "gross": round(f(row[2]), 2),
+                    "net": round(f(row[3]), 2), "refunds": round(f(row[4]), 2), "bump_orders": 0}
+    for row in _shopify_ql(store, token, SHOPQL_PROD.format(since=since)):
+        d = str(row[0])[:10]
+        if str(row[1]).strip() == bump and d in daily:
+            daily[d]["bump_orders"] = int(f(row[2]))
+    return [daily[k] for k in sorted(daily)]
 
 # ---------------- montar tudo ----------------
 def main():

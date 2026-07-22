@@ -15,7 +15,26 @@
     --bad:#e0603a; --badbg:rgba(224,96,58,.12);
     --info:#3987e5; --infobg:rgba(57,135,229,.12);
     --violet:#9085e9;
+    --row2:#131312; --rowh:#191917; --deep:#0f0f0e; --deepline:#202020; --track:#0a0a09;
+    --grid:#222222; --shadow:none;
   }
+  /* ---- tema claro ---- */
+  :root[data-theme="light"]{
+    --bg:#faf9f6; --panel:#ffffff; --panel2:#f3f2ed; --line:#e4e2da; --line2:#cfcdc3;
+    --tx:#1b1b19; --tx2:#4a4945; --mut:#7b7970; --mut2:#a6a49b;
+    --good:#12805a; --goodbg:rgba(18,128,90,.10);
+    --warn:#9c6f06; --warnbg:rgba(156,111,6,.12);
+    --bad:#c14320; --badbg:rgba(193,67,32,.10);
+    --info:#1f6fd0; --infobg:rgba(31,111,208,.09);
+    --violet:#6c5fd4;
+    --row2:#fafaf7; --rowh:#f2f1ec; --deep:#f7f6f2; --deepline:#e8e6de; --track:#eceae3;
+    --grid:#e8e6de; --shadow:0 1px 2px rgba(20,20,15,.05);
+  }
+  :root[data-theme="light"] .tablewrap,
+  :root[data-theme="light"] .kpi,
+  :root[data-theme="light"] .chartbox,
+  :root[data-theme="light"] .fstep,
+  :root[data-theme="light"] .filters{box-shadow:var(--shadow)}
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--tx);
     font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
@@ -99,10 +118,10 @@
   tbody td:first-child{text-align:left;font-family:inherit}
   tbody tr.grp{cursor:pointer}
   tbody tr.grp:hover{background:var(--panel2)}
-  tbody tr.cr{cursor:pointer;background:#131312}
-  tbody tr.cr:hover{background:#191917}
+  tbody tr.cr{cursor:pointer;background:var(--row2)}
+  tbody tr.cr:hover{background:var(--rowh)}
   tbody tr.cr td:first-child{padding-left:26px;color:var(--tx2)}
-  tbody tr.detail td{background:#0f0f0e;padding:0;border-bottom:1px solid #202020}
+  tbody tr.detail td{background:var(--deep);padding:0;border-bottom:1px solid var(--deepline)}
   .name{display:flex;align-items:center;gap:8px}
   .caret{color:var(--mut);font-size:11px;transition:.15s;display:inline-block;width:10px}
   .caret.open{transform:rotate(90deg)}
@@ -123,7 +142,7 @@
   .minifun{display:flex;flex-direction:column;gap:6px}
   .mf{display:flex;align-items:center;gap:10px}
   .mf .mlab{width:96px;font-size:12px;color:var(--tx2)}
-  .mf .track{flex:1;height:16px;background:#0a0a09;border-radius:5px;overflow:hidden}
+  .mf .track{flex:1;height:16px;background:var(--track);border-radius:5px;overflow:hidden}
   .mf .fill{height:100%;border-radius:5px}
   .mf .mv{width:96px;text-align:right;font-family:var(--mono);font-size:12px;color:var(--tx2)}
   .retbars{display:flex;align-items:flex-end;gap:10px;height:120px;padding:6px 4px 0;border-bottom:1px solid var(--line)}
@@ -158,10 +177,15 @@
         <h1>Cockpit de Criativos</h1>
         <p class="sub" id="subline"></p>
       </div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+      <button class="refresh" id="themeBtn" type="button" style="cursor:pointer;font-family:var(--mono)">
+        🌗 <span id="themeLbl">Claro</span>
+      </button>
       <a class="refresh" id="refreshBtn" target="_blank" rel="noopener"
          href="https://github.com/giovanisalvianogermano-droid/gp-dashboard/actions/workflows/update.yml">
         🔄 Atualizar dados <small>· abre o robô</small>
       </a>
+      </div>
     </div>
   </header>
 
@@ -241,6 +265,21 @@ let OV = {s:0, e:0};   // índices na lista global de datas
 let OVMODE = "30";      // "7" | "30" | "all" | "custom"
 const AOV = 29.90;
 
+// ---------- tema (escuro / claro) ----------
+function cssVar(n){ return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+function applyTheme(t){
+  document.documentElement.setAttribute('data-theme', t);
+  document.getElementById('themeLbl').textContent = (t==='light' ? 'Escuro' : 'Claro');
+  try{ localStorage.setItem('gpdash-theme', t); }catch(e){}
+  if(ctyChart) renderPaises();   // redesenha o gráfico com as cores do tema
+}
+function initTheme(){
+  let t=null;
+  try{ t=localStorage.getItem('gpdash-theme'); }catch(e){}
+  if(!t) t = (window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches) ? 'light' : 'dark';
+  applyTheme(t);
+}
+
 // ---------- helpers ----------
 function money(n){ if(n===Infinity||isNaN(n)) return "—"; return "A$"+n.toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2}); }
 function money0(n){ return "A$"+Math.round(n).toLocaleString("pt-BR"); }
@@ -255,7 +294,12 @@ function isoLabel(iso){ const [y,m,d]=iso.split("-"); return `${+d}/${MONTHS[+m]
 function daysBetween(a,b){ const [ay,am,ad]=a.split("-").map(Number),[by,bm,bd]=b.split("-").map(Number);
   return Math.round((Date.UTC(by,bm-1,bd)-Date.UTC(ay,am-1,ad))/86400000)+1; }
 // lista global de datas (todas as campanhas), ordenada
-const GDATES=(function(){ const s=new Set(); for(const k of CAMP_ORDER) for(const d of CAMPAIGNS[k].days) s.add(d); return [...s].sort(); })();
+// une os dias do Meta com os dias do Shopify — assim dá pra escolher um dia que só
+// tem venda (sem anúncio rodando) e vice-versa
+const GDATES=(function(){ const s=new Set();
+  for(const k of CAMP_ORDER) for(const d of CAMPAIGNS[k].days) s.add(d);
+  if(window.SHOP && SHOP.daily) for(const d of SHOP.daily) s.add(d.date);
+  return [...s].sort(); })();
 
 function blank(){ return {s:0,i:0,l:0,lp:0,k:0,ct:0,co:0,p:0,r:0,re:0}; }
 function acc(e,x){ e.s+=x.s;e.i+=x.i;e.l+=x.l;e.lp+=(x.lp||0);e.k+=x.k;e.ct+=x.ct;e.co+=x.co;e.p+=x.p;e.r+=x.r;e.re+=x.re; }
@@ -320,7 +364,9 @@ function shopRange(loIso,hiIso){
       if(d.date<loIso||d.date>hiIso) continue; any=true;
       o+=d.orders||0; g+=d.gross||0; n+=d.net||0; rf+=d.refunds||0; b+=d.bump_orders||0;
     }
-    if(!any) return null;
+    // nenhum dia da série cai no intervalo: diz POR QUE, em vez de sumir com os cards
+    if(!any) return {empty:true, exact:true, cover:{first,last},
+      after:(loIso>last), before:(hiIso<first)};
     return {orders:o, gross:g, net:n, refunds:rf,
       refund_pct: g? rf/g*100:0, bump_orders:b, bump_pct: o? b/o*100:0, aov: o? n/o:0,
       exact:true, partial:(loIso<first||hiIso>last), cover:{first,last}};
@@ -340,7 +386,14 @@ function renderGeral(){
     <div class="kpi"><div class="k">Gasto (ads)</div><div class="v">${money0(m.s)}</div><div class="s2">${num(m.p)} compras · CPA ${m.p?money0(m.cpp):"—"}</div></div>
     <div class="kpi"><div class="k">Receita (Meta)</div><div class="v">${money0(m.r)}</div><div class="s2">atribuída pelo pixel</div></div>
     <div class="kpi"><div class="k">ROAS (front-end)</div><div class="v ${roasC}">${dec(m.roas)}</div><div class="s2">break-even = 1,00</div></div>`;
-  if(s){
+  if(s && s.empty){
+    const msg = s.after
+      ? `Shopify vai até <b>${isoLabel(s.cover.last)}</b> — escolha uma data até lá`
+      : `Shopify começa em <b>${isoLabel(s.cover.first)}</b>`;
+    k+=`<div class="kpi shop" style="flex:1 1 100%"><div class="k">Shopify</div>
+        <div class="v" style="color:var(--warn)">sem dados nesse intervalo</div>
+        <div class="s2">${msg}. Cobertura: ${isoLabel(s.cover.first)} → ${isoLabel(s.cover.last)}</div></div>`;
+  } else if(s){
     const rc=s.refund_pct<=5?"pos":(s.refund_pct<=10?"":"neg");
     const bc=s.bump_pct>=10?"pos":"";
     const rt=(s.exact===false)?` · <span style="color:var(--warn)">ref. ${s.ref}</span>`
@@ -372,7 +425,8 @@ function renderGeral(){
   document.getElementById('ovFunnel').innerHTML=f;
 
   let note=`<b>Leitura:</b> no intervalo escolhido a conta gastou <b>${money0(m.s)}</b> e o Meta atribui <b>${money0(m.r)}</b> (ROAS ${dec(m.roas)}). `;
-  if(s && s.exact && !s.partial) note+=`No mesmo período o Shopify registrou <b>${money0(s.net)}</b> de faturamento real em <b>${s.orders} pedidos</b> (reembolso ${pct1(s.refund_pct)}). `;
+  if(s && s.empty) note+=`<span style="color:var(--warn)">O Shopify não tem venda registrada nesse intervalo</span> (cobertura ${isoLabel(s.cover.first)} → ${isoLabel(s.cover.last)}). `;
+  else if(s && s.exact && !s.partial) note+=`No mesmo período o Shopify registrou <b>${money0(s.net)}</b> de faturamento real em <b>${s.orders} pedidos</b> (reembolso ${pct1(s.refund_pct)}). `;
   else if(s && s.exact) note+=`O Shopify cobre esse intervalo até <b>${isoLabel(s.cover.last)}</b>: <b>${money0(s.net)}</b> em <b>${s.orders} pedidos</b> (reembolso ${pct1(s.refund_pct)}). `;
   else if(s) note+=`<span style="color:var(--warn)">Cards do Shopify na janela fixa <b>${s.ref}</b></span>. `;
   note+=`A diferença Meta × Shopify é normal: o pixel atribui por clique/visão, o Shopify conta o dinheiro que entrou. `;
@@ -611,14 +665,15 @@ function drawCtyChart(rows){
   const top=[...rows].sort((a,b)=>b.s-a.s).slice(0,8);
   const labels=top.map(r=>CNAME(r.code));
   if(ctyChart) ctyChart.destroy();
+  const CI=cssVar('--info'), CG=cssVar('--good'), CM=cssVar('--mut'), CT2=cssVar('--tx2'), CGRID=cssVar('--grid');
   ctyChart=new Chart(document.getElementById('ctyChart'),{data:{labels,datasets:[
-    {type:'bar',label:'Gasto (A$)',data:top.map(r=>+r.s.toFixed(0)),backgroundColor:'rgba(57,135,229,.55)',borderColor:'#3987e5',borderWidth:1,yAxisID:'y',order:2},
-    {type:'line',label:'ROAS',data:top.map(r=>+r.roas.toFixed(2)),borderColor:'#2fb37a',backgroundColor:'#2fb37a',pointRadius:4,tension:.25,yAxisID:'y1',order:1}
+    {type:'bar',label:'Gasto (A$)',data:top.map(r=>+r.s.toFixed(0)),backgroundColor:CI+'8c',borderColor:CI,borderWidth:1,yAxisID:'y',order:2},
+    {type:'line',label:'ROAS',data:top.map(r=>+r.roas.toFixed(2)),borderColor:CG,backgroundColor:CG,pointRadius:4,tension:.25,yAxisID:'y1',order:1}
   ]},options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
-    plugins:{legend:{labels:{color:'#c3c2b7',font:{size:12}}}},
-    scales:{x:{ticks:{color:'#8f8d86'},grid:{color:'#222'}},
-      y:{position:'left',ticks:{color:'#8f8d86',callback:v=>'A$'+v},grid:{color:'#222'},title:{display:true,text:'Gasto',color:'#8f8d86'}},
-      y1:{position:'right',ticks:{color:'#2fb37a'},grid:{drawOnChartArea:false},title:{display:true,text:'ROAS',color:'#2fb37a'},suggestedMin:0,suggestedMax:2}}}});
+    plugins:{legend:{labels:{color:CT2,font:{size:12}}}},
+    scales:{x:{ticks:{color:CM},grid:{color:CGRID}},
+      y:{position:'left',ticks:{color:CM,callback:v=>'A$'+v},grid:{color:CGRID},title:{display:true,text:'Gasto',color:CM}},
+      y1:{position:'right',ticks:{color:CG},grid:{drawOnChartArea:false},title:{display:true,text:'ROAS',color:CG},suggestedMin:0,suggestedMax:2}}}});
 }
 
 // ---------- filtros / UI ----------
@@ -706,8 +761,12 @@ document.querySelectorAll('nav.tabs button').forEach(b=>b.onclick=()=>{
   renderCurrent();
 });
 
+document.getElementById('themeBtn').onclick=()=>
+  applyTheme(document.documentElement.getAttribute('data-theme')==='light'?'dark':'light');
+
 // init
 F={s:0,e:D.days.length-1,cty:"all"};
+initTheme();
 buildCampSel(); fillDaySelects(); fillCtyFilter(); setSub(); ovSetPreset("30");
 </script>
 </body>

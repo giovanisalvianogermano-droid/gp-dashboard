@@ -1,6 +1,6 @@
 {
   "currency": "AUD",
-  "updated": "20 jul 2026",
+  "updated": "23 jul 2026",
   "source": "Shopify (ShopifyQL) — série diária; vira automático quando o SHOPIFY_TOKEN entrar no robô",
   "bump_product": "The Complete Printable Pack",
   "daily": [
@@ -34,6 +34,9 @@
     {"date":"2026-07-17","orders":2,"gross":73.84,"net":73.84,"refunds":0,"bump_orders":0},
     {"date":"2026-07-18","orders":6,"gross":223.16,"net":223.16,"refunds":0,"bump_orders":0},
     {"date":"2026-07-19","orders":15,"gross":642.88,"net":600.06,"refunds":42.82,"bump_orders":5},
-    {"date":"2026-07-20","orders":5,"gross":188.28,"net":188.28,"refunds":0,"bump_orders":0}
+    {"date":"2026-07-20","orders":5,"gross":188.28,"net":188.28,"refunds":0,"bump_orders":0},
+    {"date":"2026-07-21","orders":4,"gross":170.79,"net":170.79,"refunds":0,"bump_orders":0},
+    {"date":"2026-07-22","orders":5,"gross":170.85,"net":170.85,"refunds":0,"bump_orders":0},
+    {"date":"2026-07-23","orders":1,"gross":42.74,"net":42.74,"refunds":0,"bump_orders":0}
   ]
 }
